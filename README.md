@@ -27,6 +27,8 @@ $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
   `www/index.html` redirige a `shell/index.html`.
 - `npm run android:debug` — `build:web` + `npx cap sync android` + `gradlew assembleDebug`.
   Resultado: `android/app/build/outputs/apk/debug/app-debug.apk`.
+- `npm run android:release` — igual con `assembleRelease`, firmado con la clave de `~/.chedex-keys/` (fuera del repo).
+  Resultado: `Chedex-Profesores-Android.apk` en la raíz. Ver `docs/publicar.md` y `docs/pruebas-manuales.md`.
 
 ## Probar en el emulador
 
