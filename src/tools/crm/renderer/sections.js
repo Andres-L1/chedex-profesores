@@ -12,13 +12,12 @@
     form({
       title: 'Hoja de ejercicios (PDF)',
       intro: `Elige hasta ${MAX} posiciones. Cada una sale con su tablero y a quién le toca mover.`,
-      values: { taskIds: o.taskIds.filter((id) => ids.has(id)), title: o.title, studentId: o.studentId && ix().byId.has(o.studentId) ? o.studentId : '', solutions: o.solutions, open: o.open },
+      values: { taskIds: o.taskIds.filter((id) => ids.has(id)), title: o.title, studentId: o.studentId && ix().byId.has(o.studentId) ? o.studentId : '', solutions: o.solutions, },
       fields: [
         { name: 'taskIds', label: 'Posiciones', type: 'checks', options: pos.map((t) => [t.id, t.title]), required: 'Elige al menos una posición.', validate: (v) => (v.length > MAX ? `Máximo ${MAX} posiciones (has elegido ${v.length}).` : '') },
         { name: 'title', label: 'Título', required: 'Escribe un título.', validate: (v) => (v.length > 120 ? 'Máximo 120 caracteres.' : '') },
         { name: 'studentId', label: 'Alumno (opcional)', type: 'select', options: studentOptions(['', 'Sin nombre (línea en blanco)']) },
         { name: 'solutions', label: 'Añadir una página de soluciones con la nota de cada tarea', type: 'checkbox' },
-        { name: 'open', label: 'Abrir el PDF al terminar', type: 'checkbox' },
       ],
       preview: (v) => (v.taskIds.length ? `${fmt.count(v.taskIds.length, 'posición elegida', 'posiciones elegidas')} de ${MAX} como máximo.` : ''),
       submit: 'Generar PDF',
@@ -29,7 +28,7 @@
           if (!r || !r.ok) return { ok: false, field: 'taskIds', error: `La FEN de «${t.title}» no es válida: ${(r && r.error) || 'revísala en la tarea'}` };
         }
         const r = await call(api.sheet(v), null, true);
-        if (r.ok) notify(`Hoja guardada en ${r.file}`);
+        if (r.ok) notify(`Hoja lista: ${r.file}`);
         return r;
       },
     });
@@ -140,7 +139,6 @@
         h('span', { text: 'Incluir cobros (importes y saldo). Desmárcalo si el informe es para el alumno o sus padres y no quieres mostrar dinero.' })) : null,
       o.kind === 'progreso' ? h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: o.includeNotes, onchange: (e) => { o.includeNotes = e.target.checked; } }),
         h('span', { text: 'Incluir notas de los temas del plan de estudio (el plan sale con su estado actual si el alumno tiene uno).' })) : null,
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: o.open, onchange: (e) => { o.open = e.target.checked; } }), h('span', { text: 'Abrir el PDF al terminar' })),
       err, h('div', { class: 'row' }, gen, res));
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -150,9 +148,9 @@
       if (pf && pt && pf > pt) { err.textContent = '«Desde» no puede ser posterior a «Hasta».'; return; }
       if (o.kind === 'progreso' && !o.studentId) { err.textContent = 'Elige un alumno.'; return; }
       gen.disabled = true; res.textContent = 'Generando…';
-      const r = await call(api.report({ kind: o.kind, studentId: o.kind === 'progreso' ? o.studentId : undefined, from: pf || '', to: pt || '', includePayments: o.kind === 'progreso' && o.includePayments, includeNotes: o.kind === 'progreso' && o.includeNotes, open: o.open }), null, true);
+      const r = await call(api.report({ kind: o.kind, studentId: o.kind === 'progreso' ? o.studentId : undefined, from: pf || '', to: pt || '', includePayments: o.kind === 'progreso' && o.includePayments, includeNotes: o.kind === 'progreso' && o.includeNotes }), null, true);
       gen.disabled = false;
-      res.textContent = r.ok ? `PDF guardado en ${r.file}` : '';
+      res.textContent = r.ok ? `PDF listo: ${r.file}` : '';
       if (!r.ok && !r.canceled) err.textContent = r.error || 'No se pudo generar el informe.';
     });
     root.append(f);
@@ -208,11 +206,11 @@
     };
 
     root.append(h('div', { class: 'cols' }, prof,
-      h('section', { class: 'panel' },
+      h('section', { class: 'panel', id: 'backups' },
         h('h2', { text: 'Copia de seguridad' }),
         h('p', { class: 'warnbox', role: 'note' }, h('b', { text: 'La copia no está cifrada y contiene datos personales ' }), 'de tus alumnos (nombres, contactos, notas y cobros). Guárdala en un lugar seguro y no la compartas.'),
         h('div', { class: 'row' },
-          btn('Exportar copia', async () => { const r = await call(api.backup.export(), null); if (r.ok) notify(`Copia guardada en ${r.file}`); }, 'btn small', 'bk-exp'),
+          btn('Exportar copia', async () => { const r = await call(api.backup.export(), null); if (r.ok) notify(`Copia lista: ${r.file}`); }, 'btn small', 'bk-exp'),
           btn('Importar copia…', async () => {
             if (!(await ask({ title: '¿Importar una copia?', text: 'Elegirás un archivo de copia del CRM. Sus datos sustituirán a todos los actuales; antes se guarda una copia «previa» del estado actual.', ok: 'Elegir archivo', danger: false }))) return;
             const r = await call(api.backup.import(), 'Copia importada.');

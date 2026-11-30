@@ -180,7 +180,7 @@
       onSubmit: async (v) => {
         Object.assign(o, v);
         const r = await call(api.ics(v.range === 'otro' ? { from: v.from, to: v.to, studentId: sid } : { studentId: sid }), null, true);
-        if (r.ok) notify(`Calendario guardado (${fmt.count(r.count, 'clase', 'clases')}) en ${r.file}`);
+        if (r.ok) notify(`Calendario listo (${fmt.count(r.count, 'clase', 'clases')}): ${r.file}`);
         return r;
       },
     });

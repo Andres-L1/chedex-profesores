@@ -97,16 +97,15 @@
   function planPdf(s) {
     form({
       title: 'PDF de progreso', intro: `Informe de ${s.name} con su plan de estudio (estado actual), notas de progreso, clases y tareas de todo el historial. No incluye el contacto.`,
-      values: { includeNotes: false, includePayments: false, open: true },
+      values: { includeNotes: false, includePayments: false },
       fields: [
         { name: 'includeNotes', label: 'Incluir notas de los temas del plan', type: 'checkbox' },
         { name: 'includePayments', label: 'Incluir cobros (importes y saldo)', type: 'checkbox' },
-        { name: 'open', label: 'Abrir el PDF al terminar', type: 'checkbox' },
       ],
       submit: 'Generar PDF',
       onSubmit: async (v) => {
         const r = await call(api.report({ kind: 'progreso', studentId: s.id, from: '', to: '', ...v }), null, true);
-        if (r.ok) notify(`PDF guardado en ${r.file}`);
+        if (r.ok) notify(`PDF listo: ${r.file}`);
         return r;
       },
     });

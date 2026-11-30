@@ -1,30 +1,9 @@
-/* Chedex · estilos comunes de las herramientas (CRM, Torneos): base, barra lateral, botones, campos, diálogos, avisos, tablas, pestañas. */
-@import url('theme.css');
+/* Chedex · estilos comunes de las herramientas (copia de Cue/src/shared/tool.css sin la barra lateral; theme.css se enlaza en la página). */
 
 :root { --red: #e11d2e; --red-soft: #ff8a7a; --green: #6fcf97; }
-.app { display: grid; grid-template-columns: 236px minmax(0, 1fr); height: 100%; }
+.app { height: 100%; }
 button { font-family: var(--font); }
 h2, h3 { margin: 0; letter-spacing: -.02em; }
-
-/* ---------- Barra lateral ---------- */
-.side { display: flex; flex-direction: column; min-height: 0; padding: 20px 12px 14px; background: linear-gradient(180deg, #0d0e10, #0a0a0b); border-right: 1px solid var(--line); }
-.brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 22px; }
-.logo { width: 36px; height: 36px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
-.wordmark { font-weight: 800; font-size: 22px; letter-spacing: -.03em; }
-.wordmark em { font-style: normal; color: var(--orange); }
-.tag { margin-left: auto; font: 500 9.5px var(--mono); letter-spacing: .16em; color: var(--orange); border: 1px solid rgba(238,123,48,.5); border-radius: 6px; padding: 3px 6px; }
-.nav { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; }
-.nav button {
-  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 12px; cursor: pointer; text-align: left;
-  border: 1px solid transparent; background: transparent; color: #c9c8c2; font: 500 14.5px var(--font); transition: background .15s;
-}
-.nav button:hover { background: var(--panel); color: var(--text); }
-.nav button.active { background: var(--panel-2); border-color: var(--line); color: var(--text); font-weight: 700; box-shadow: inset 3px 0 0 var(--orange); }
-.nav svg { flex: none; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.nav button.active svg { stroke: var(--orange); }
-.nav .count { margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--orange); color: #1a1a1a; font: 700 11.5px var(--font); text-align: center; }
-.foot { margin: auto 0 0; padding: 14px 10px 0; display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #6b6e76; }
-.foot span:first-child { color: var(--muted); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Zona principal ---------- */
 .main { overflow-y: auto; min-width: 0; padding: 26px 30px 40px; background: radial-gradient(700px 420px at 90% 0%, rgba(238,123,48,.09), transparent 60%), var(--bg); }
@@ -179,14 +158,4 @@ legend { padding: 0; margin-bottom: 8px; font: 500 10.5px var(--mono); letter-sp
 .tabs [role=tab]:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; border-radius: 8px 8px 0 0; }
 .tabpanel { display: flex; flex-direction: column; gap: 16px; outline: none; }
 
-/* ---------- Ventanas estrechas (hasta ~900 px) ---------- */
-@media (max-width: 1060px) {
-  .app { grid-template-columns: 68px minmax(0, 1fr); }
-  .side { padding: 16px 10px; }
-  .brand { justify-content: center; padding: 0 0 18px; }
-  .wordmark, .tag, .foot, .nav span { display: none; }
-  .nav button { justify-content: center; padding: 11px 0; position: relative; }
-  .nav .count { position: absolute; top: 2px; right: 2px; min-width: 18px; padding: 0 5px; font-size: 10.5px; }
-  .main { padding: 20px 18px 32px; }
-}
 .welcome .btn { align-self: flex-start; }

@@ -1,4 +1,5 @@
-// CRM: interfaz. Todo informativo: nada cobra ni envía. Datos vía window.crm (preload.js).
+// CRM: interfaz. Todo informativo: nada cobra ni envía. Datos vía window.crm (adapter.js, montado por entry.js).
+// Móvil: la barra lateral de Cue es ahora la barra inferior de entry.js (mountNav, C.nav); el resto como en Cue.
 (function () {
   const L = window.CrmLogic;
   const { h, add, fmt, norm, notify, ask, choose, form } = window.ChedexUI;
@@ -71,14 +72,10 @@
     if (!S) return;
     const main = $('main'), active = document.activeElement, key = active && active.dataset ? active.dataset.k : '';
     const top = fresh ? 0 : main.scrollTop;
-    document.querySelectorAll('#nav button').forEach((b) => {
-      const on = b.dataset.view === view;
-      b.classList.toggle('active', on);
-      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-    });
     const n = S.reminders.length;
-    $('remCount').hidden = !n; $('remCount').textContent = n; $('remCount').setAttribute('aria-label', fmt.count(n, 'recordatorio', 'recordatorios'));
-    $('teacher').textContent = S.data.settings.teacher || 'Profesor sin nombre';
+    if (C.nav) { C.nav.select(view); C.nav.setBadge('inicio', n); }
+    const remItem = document.querySelector('.mnav-item[data-id="recordatorios"] span:last-child');
+    if (remItem) remItem.textContent = n ? `Recordatorios (${n})` : 'Recordatorios';
     $('banner').hidden = !S.warning; $('banner').textContent = S.warning || '';
     $('viewTitle').textContent = TITLES[view];
     $('viewEyebrow').textContent = fmt.long(S.today);
@@ -149,7 +146,7 @@
     if (!S.data.students.length) {
       root.append(h('div', { class: 'welcome panel' },
         h('h2', { text: 'Empieza por tus alumnos' }),
-        h('p', { text: 'Crea la ficha de cada alumno; después podrás programar clases, registrar bonos y asignar tareas. Todo se guarda solo en este equipo.' }),
+        h('p', { text: 'Crea la ficha de cada alumno; después podrás programar clases, registrar bonos y asignar tareas. Todo se guarda solo en este móvil.' }),
         btn('Crear el primer alumno', () => C.editStudent(), 'btn small', 'w-student')));
     }
     const card = (label, value, sub, cls, onclick) => h(onclick ? 'button' : 'div', { class: 'stat ' + (cls || ''), type: onclick ? 'button' : null, onclick, 'data-k': onclick ? 'stat-' + label : null },
@@ -279,13 +276,13 @@
     };
     const search = h('input', { type: 'search', class: 'search', placeholder: 'Buscar alumno', value: u.q, 'aria-label': 'Buscar alumnos', 'data-k': 'al-search', oninput: (e) => { u.q = e.target.value; fill(); } });
     fill();
-    root.append(h('div', { class: 'split' },
+    root.append(h('div', { class: 'split' + (u.sel ? ' has-sel' : '') },
       h('div', { class: 'list-pane panel' },
         search,
         h('div', { class: 'seg small', role: 'group', 'aria-label': 'Mostrar' }, ...[['activos', 'Activos'], ['inactivos', 'Inactivos'], ['todos', 'Todos']]
           .map(([f, t]) => h('button', { type: 'button', text: t, 'aria-pressed': String(u.filter === f), 'data-k': 'al-' + f, onclick: () => { u.filter = f; render(); } }))),
         count, listBox),
-      h('div', { class: 'detail-pane' }, u.sel ? ficha(ix().byId.get(u.sel)) : empty(S.data.students.length ? 'Elige un alumno de la lista para ver su ficha.' : 'Crea tu primer alumno para empezar.', S.data.students.length ? null : btn('Nuevo alumno', () => C.editStudent(), 'btn small', 'e-student')))));
+      h('div', { class: 'detail-pane' }, u.sel ? [btn('‹ Todos los alumnos', () => { u.sel = null; render(true); }, 'mini-btn ghost back', 'f-back'), ficha(ix().byId.get(u.sel))] : empty(S.data.students.length ? 'Elige un alumno de la lista para ver su ficha.' : 'Crea tu primer alumno para empezar.', S.data.students.length ? null : btn('Nuevo alumno', () => C.editStudent(), 'btn small', 'e-student')))));
   };
 
   function ficha(s) {
@@ -374,23 +371,24 @@
         h('td', { class: 'acts' }, btn('Recibo', () => receipt(p), 'mini-btn ghost', 'rc-' + p.id), btn('Editar', () => C.editPayment(p), 'mini-btn', 'ep-' + p.id), btn('Borrar', () => C.deletePayment(p), 'mini-btn ghost danger-text', 'dp-' + p.id))))));
   }
 
-  // Recibo informativo en PDF (no es una factura). Se abre al guardarlo.
+  // Recibo informativo en PDF (no es una factura). Sale por la hoja «Compartir».
   async function receipt(p) {
-    const r = await call(api.receipt({ paymentId: p.id, open: true }), null);
-    if (r.ok) notify(`Recibo guardado en ${r.file}`);
+    const r = await call(api.receipt({ paymentId: p.id }), null);
+    if (r.ok) notify(`Recibo listo: ${r.file}`);
   }
+
+  // Menú «Copias de seguridad»: la sección de copias de Ajustes.
+  function goBackups() { go('ajustes'); const b = $('backups'); if (b) b.scrollIntoView({ block: 'start' }); }
 
   // Lo que usan los demás archivos (referencias que no se reasignan).
   Object.assign(C, {
     L, h, add, fmt, norm, notify, ask, choose, form, api, ui, STATUS, KIND, TSTATUS, TNEXT, REM_GROUP, VIEWS,
-    ix, nameOf, money, isLow, desc, call, save, remove, go, render, btn, panel, empty, studentLink, studentOptions, selectEl, reminderItem, paymentTable,
+    ix, nameOf, money, isLow, desc, call, save, remove, go, goBackups, render, btn, panel, empty, studentLink, studentOptions, selectEl, reminderItem, paymentTable,
   });
 
   // ---------- Arranque ----------
-  document.querySelectorAll('#nav button').forEach((b) => { const t = b.querySelector('span').textContent; b.title = t; b.setAttribute('aria-label', t); });
-  $('nav').addEventListener('click', (e) => { const b = e.target.closest('button[data-view]'); if (b) go(b.dataset.view); });
   async function start() {
-    if (!api) { $('viewTitle').textContent = 'No se pudo iniciar el CRM'; $('view').append(empty('Falta la conexión con el Launcher. Ciérralo y vuelve a abrir el CRM.')); return; }
+    if (!api) { $('viewTitle').textContent = 'No se pudo iniciar el CRM'; $('view').append(empty('Cierra la app y vuelve a abrirla.')); return; }
     const r = await call(api.get(), null, true);
     if (!r.ok) {
       $('viewTitle').textContent = 'No se pudieron cargar los datos';

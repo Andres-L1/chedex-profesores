@@ -1,10 +1,10 @@
-// CRM: tablero pequeño de una tarea. La FEN la valida/obtiene el proceso principal (carousel/position.js vía window.crm.position).
+// CRM: tablero pequeño de una tarea. La FEN la valida/obtiene window.crm.position (position.js).
 (function () {
   const COLORS = { light: '#454c58', dark: '#1f242d', frame: '#2a303a' }; // tablero «noche» de board-video
   const pieces = {};
   const ready = Promise.all(['w', 'b'].flatMap((c) => ['K', 'Q', 'R', 'B', 'N', 'P'].map((p) => {
     const img = new Image();
-    img.src = `../../board-video/renderer/pieces/${c + p}.svg`;
+    img.src = `pieces/${c + p}.svg`;
     pieces[c + p] = img;
     return img.decode().catch(() => {});
   })));

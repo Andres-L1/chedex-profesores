@@ -5,7 +5,13 @@
 (function (root) {
   const node = typeof module !== 'undefined' && module.exports;
   const P = node ? null : root.CrmLogicParts;
-  const part = (name) => (node ? require('./logic/' + name) : P[name]);
+  // Chedex Profesores: require con rutas fijas para que esbuild empaquete las partes (con './logic/' + name no puede).
+  const NODE = node && {
+    core: () => require('./logic/core'), dates: () => require('./logic/dates'), money: () => require('./logic/money'),
+    validate: () => require('./logic/validate'), series: () => require('./logic/series'), plans: () => require('./logic/plans'),
+    mutations: () => require('./logic/mutations'), reports: () => require('./logic/reports'), notices: () => require('./logic/notices'),
+  };
+  const part = (name) => (node ? NODE[name]() : P[name]);
   const { VERSION, STATUSES, TASK_KINDS, DEFAULT_SETTINGS, SERIES_MAX, TOPIC_STATUSES } = part('core');
   const { isDate, isTime, todayISO, addDays, dayDiff, weekStart, weekDays, monthGrid, inRange } = part('dates');
   const { parseEuros, formatEuros } = part('money');
