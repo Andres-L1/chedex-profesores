@@ -9,8 +9,7 @@
 // onProgress(cb)            → cb({ done, total, id?, name? }) mientras se actualiza
 // Lichess se consulta con fetch (CapacitorHttp en el móvil), de una en una y con pausa entre alumnos. Sin datos en logs.
 import * as S from './lichess.js';
-import { readCrmStudents } from './crm-reader.js';
-import { createStore, listPeople } from './store.js';
+import { createStore, listPeople, crmStudents } from './store.js';
 import * as docs from './documents.js';
 import { htmlToPdf as platformPdf } from '../../platform/pdf.js';
 
@@ -23,7 +22,7 @@ export function createSeguimientoApi({ storage, fetch, now = () => new Date(), w
   const listeners = [];
 
   const today = () => S.todayISO(now());
-  const people = async () => { await ready(); return listPeople(await readCrmStudents(storage), store.get()); };
+  const people = async () => { await ready(); return listPeople(await crmStudents(storage), store.get()); };
   const state = async (extra) => ({ ok: true, people: await people(), today: today(), warning: store.warning(), busy, ...extra });
   // Los errores llegan a la interfaz como { ok: false, error } con el mensaje en español.
   const guard = (fn) => async (...args) => { try { return await fn(...args); } catch (e) { return { ok: false, error: (e && e.message) || 'No se pudo completar.' }; } };

@@ -4,19 +4,19 @@ import assert from 'node:assert/strict';
 import { memoryStorage } from '../src/platform/storage.js';
 import { readCrmStudents, CRM_FILE, EMPTY } from '../src/shared/crm-students.js';
 
-test('solo activos y solo nombre, nivel numérico y usuario de Lichess válido', async () => {
+test('solo activos y solo id, nombre, nivel numérico y usuario de Lichess válido', async () => {
   const st = memoryStorage();
   await st.write(CRM_FILE, JSON.stringify({ version: 1, students: [
-    { name: ' Ana ', level: '1450', lichess: 'ana_99', phone: '600', notes: 'x' },
-    { name: 'Luis', level: 'Principiante', lichess: 'mal usuario' },
+    { id: 'a1', name: ' Ana ', level: '1450', lichess: 'ana_99', phone: '600', notes: 'x' },
+    { id: 7, name: 'Luis', level: 'Principiante', lichess: 'mal usuario' },
     { name: 'Eva', level: 1200, active: false },
     { name: '  ' }, null, 'x',
     { name: 'Sin', level: 3 },
   ] }));
   assert.deepEqual(await readCrmStudents(st), [
-    { name: 'Ana', rating: 1450, lichess: 'ana_99' },
-    { name: 'Luis', rating: null, lichess: '' },
-    { name: 'Sin', rating: 3, lichess: '' },
+    { id: 'a1', name: 'Ana', rating: 1450, lichess: 'ana_99' },
+    { id: '', name: 'Luis', rating: null, lichess: '' },
+    { id: '', name: 'Sin', rating: 3, lichess: '' },
   ]);
 });
 

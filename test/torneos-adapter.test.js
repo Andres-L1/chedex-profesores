@@ -125,7 +125,7 @@ test('archivo dañado: se aparta sin borrarlo y se avisa', async () => {
 test('alumnos del CRM: solo lectura; sin CRM, error claro', async () => {
   const files = new Map([['crm/crm.json', JSON.stringify({ version: 1, students: [{ name: 'Lucía', level: '1450', phone: 'x' }] })]]);
   const { api } = setup({ files });
-  assert.deepEqual(await api.crmStudents(), { ok: true, students: [{ name: 'Lucía', rating: 1450, lichess: '' }] });
+  assert.deepEqual(await api.crmStudents(), { ok: true, students: [{ id: '', name: 'Lucía', rating: 1450, lichess: '' }] });
   const empty = await setup().api.crmStudents();
   assert.deepEqual(empty, { ok: false, error: 'No hay alumnos del CRM en este equipo.' });
 });

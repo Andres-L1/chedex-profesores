@@ -4,8 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { memoryStorage } from '../src/platform/storage.js';
 import * as S from '../src/tools/seguimiento/lichess.js';
-import { readCrmStudents } from '../src/tools/seguimiento/crm-reader.js';
-import { createStore, listPeople, FILE } from '../src/tools/seguimiento/store.js';
+import { createStore, listPeople, crmStudents as readCrmStudents, FILE } from '../src/tools/seguimiento/store.js';
 import { chartSvg } from '../src/tools/seguimiento/renderer/chart.js';
 import * as docs from '../src/tools/seguimiento/documents.js';
 
@@ -91,7 +90,7 @@ test('fetchLichess: de una en una, 429 con Retry-After, 404, sin red (foco 5)', 
   assert.match(x.e.message, /no es válido/); assert.strictEqual(x.calls.length, 0);
 });
 
-test('crm-reader: solo lectura, activos, usuario validado', async () => {
+test('alumnos del CRM (lector compartido): solo lectura, activos, usuario validado', async () => {
   const files = new Map();
   const storage = memoryStorage({ files });
   const CRM = JSON.stringify({ version: 3, students: [

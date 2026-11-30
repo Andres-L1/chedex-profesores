@@ -92,8 +92,8 @@ Entradas o fallos que el diseño implica y ninguna tarea cubriría sola; cada un
 - [ ] Verificación en emulador: torneo suizo de 6 jugadores hasta cerrar y generar la clasificación en PDF. Commit.
 
 ### Task 8: Seguimiento (paralelo con 6, 7 y 9)
-**Files:** Create `src/tools/seguimiento/{lichess.js,store.js,crm-reader.js,documents.js,adapter.js,entry.js}` y `renderer/*`; Test copias adaptadas de `Cue/test/seguimiento.test.js`, `test/seguimiento-adapter.test.js`.
-**Interfaces:** Produces `window.seguimiento` según `Cue/src/tools/seguimiento/preload.js` (`list`, `refresh`, `addManual`, `setLichess`, `remove`, `setGoal`, `clearGoal`, `pdf`, `pdfClass`). Consumes `fetch` con `CapacitorHttp` (`https://lichess.org/api/user/<u>` y `/rating-history`; 429 espera `Retry-After`; 404 en el historial = cuenta sin historial). `crm-reader.js` lee el CRM con `readCrmStudents`.
+**Files:** Create `src/tools/seguimiento/{lichess.js,store.js,documents.js,adapter.js,entry.js}` y `renderer/*`; Test copias adaptadas de `Cue/test/seguimiento.test.js`, `test/seguimiento-adapter.test.js`.
+**Interfaces:** Produces `window.seguimiento` según `Cue/src/tools/seguimiento/preload.js` (`list`, `refresh`, `addManual`, `setLichess`, `remove`, `setGoal`, `clearGoal`, `pdf`, `pdfClass`). Consumes `fetch` con `CapacitorHttp` (`https://lichess.org/api/user/<u>` y `/rating-history`; 429 espera `Retry-After`; 404 en el historial = cuenta sin historial). Lee el CRM con `readCrmStudents` de src/shared (con `id`).
 - [ ] Tests primero (con `fetch` simulado): 429 con `Retry-After`, 404 de historial, red caída → `{ ok:false, error }` y la caché de `seguimiento.json` queda intacta (foco 5).
 - [ ] Implementar y adaptar interfaz con `mountNav`; gráfico con ancho al contenedor.
 - [ ] Verificación en emulador con una cuenta real de Lichess (conexión a internet). Commit.

@@ -6,6 +6,7 @@
 // Los cambios van en cola, uno tras otro, y la memoria solo cambia cuando el disco ya lo tiene.
 // Puede contener nombres de menores y no va cifrado. Nunca registra datos en logs.
 import { validUser, cleanUser, PERFS, todayISO, withGeneral } from './lichess.js';
+import { readCrmStudents } from '../../shared/crm-students.js';
 
 export const DIR = 'seguimiento';
 export const FILE = `${DIR}/seguimiento.json`;
@@ -37,6 +38,9 @@ function sanitize(d) {
     ...Object.fromEntries(Object.entries(o).filter(([k]) => !KNOWN.includes(k))),
   };
 }
+
+// Alumnos activos del CRM con id (solo lectura): { id, name, lichess }. Sin CRM, dañado o vacío → [] (siguen los manuales).
+export const crmStudents = (storage) => readCrmStudents(storage).then((l) => l.filter((s) => s.id).map(({ id, name, lichess }) => ({ id, name, lichess })), () => []);
 
 // Alumnos del CRM (con el usuario puesto aquí si lo hay) + manuales. La caché solo vale si es del usuario actual
 // y se da con la modalidad 'general' calculada (en disco no se guarda).
