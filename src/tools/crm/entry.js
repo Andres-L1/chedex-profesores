@@ -6,13 +6,24 @@ const { exportFile, pickFile } = require('../../platform/files.js');
 const { htmlToPdf } = require('../../platform/pdf.js');
 const { mountNav } = require('../../shared/nav.js');
 const { createCrmApi } = require('./adapter.js');
+const { syncReminders, reminderStatus } = require('./reminders.js');
 
 window.CrmLogic = require('./logic.js');
 window.crm = createCrmApi({
   storage: capacitorStorage,
   // Navegar a una URL externa: el WebView de Capacitor no la carga, la abre en el navegador del sistema.
   platform: { exportFile, pickFile, htmlToPdf, openUrl: (url) => { window.location.href = url; } },
+  onChange: (data) => syncReminders(data), // avisos con la app cerrada (Task 10)
 });
+// Ajustes lee el estado de los avisos y puede abrir el permiso de alarmas exactas del sistema.
+window.crmReminders = {
+  status: reminderStatus,
+  allowExact: async () => {
+    await require('@capacitor/local-notifications').LocalNotifications.changeExactNotificationSetting();
+    const s = await window.crm.get();
+    if (s.ok) await syncReminders(s.data); // espera al estado nuevo antes de volver a pintar Ajustes
+  },
+};
 
 require('../../shared/ui.js');
 require('../../shared/select.js');

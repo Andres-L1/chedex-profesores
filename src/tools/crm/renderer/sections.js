@@ -156,6 +156,18 @@
     root.append(f);
   };
 
+  // Estado de los avisos programados (window.crmReminders lo pone entry.js; sin él, nada).
+  function remindersState() {
+    const R = window.crmReminders, st = R && R.status();
+    if (!st) return null;
+    if (st.error) return h('p', { class: 'form-error', text: 'No se pudieron programar los avisos del móvil.' });
+    if (!st.notifications) return h('p', { class: 'form-error', text: 'Las notificaciones están desactivadas: actívalas para Chedex Profesores en los ajustes de Android.' });
+    if (st.exact) return null;
+    const b = h('button', { type: 'button', class: 'btn small ghost', text: 'Permitir alarmas exactas' });
+    b.addEventListener('click', async () => { b.disabled = true; try { await R.allowExact(); } catch { /* sigue sin exactitud */ } render(); });
+    return h('div', {}, h('p', { class: 'field-hint', text: 'Sin permiso de alarmas exactas los avisos pueden llegar unos minutos tarde.' }), b);
+  }
+
   VIEWS.ajustes = (root) => {
     const st = C.S.data.settings;
     const prof = h('form', { class: 'panel', novalidate: true });
@@ -171,7 +183,7 @@
         h('div', { class: 'field' }, h('label', { for: 'setT', text: 'Nombre del profesor' }), fTeacher),
         h('div', { class: 'field half' }, h('label', { for: 'setD', text: 'Días sin clase para recordar' }), fDays, h('p', { class: 'field-hint', text: 'Avisa si un alumno activo no tiene clase hecha ni programada en ese plazo.' })),
         h('div', { class: 'field half' }, h('label', { for: 'setL', text: 'Aviso de saldo bajo (clases)' }), fLow, h('p', { class: 'field-hint', text: 'Avisa cuando el saldo es igual o menor.' })),
-        h('div', { class: 'field half' }, h('label', { for: 'setN', text: 'Aviso del sistema antes de cada clase (min)' }), fNot, h('p', { class: 'field-hint', text: 'Con el CRM abierto: resumen de las clases de hoy al abrirlo y aviso antes de cada una. 0 = sin avisos.' })),
+        h('div', { class: 'field half' }, h('label', { for: 'setN', text: 'Aviso del sistema antes de cada clase (min)' }), fNot, h('p', { class: 'field-hint', text: 'Avisos del móvil aunque la app esté cerrada: antes de cada clase y resumen a las 8:00 de las clases del día. 0 = sin avisos.' }), remindersState()),
         h('div', { class: 'field half' }, h('label', { for: 'setS', text: 'Días sin avanzar en el plan de estudio' }), fStall, h('p', { class: 'field-hint', text: 'Marca como estancado a un alumno activo con temas sin dominar y ningún cambio de tema en ese plazo.' }))),
       msg, h('div', { class: 'row' }, h('button', { type: 'submit', class: 'btn small', text: 'Guardar ajustes', 'data-k': 'set-save' })),
     ]);

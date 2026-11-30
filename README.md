@@ -41,3 +41,10 @@ adb shell am start -n app.chedex.profesores/.MainActivity
 
 - El wrapper de Gradle está en 9.1.0 (Capacitor trae 8.14.3, que no arranca con el JDK 25 de Android Studio).
 - Nunca subir `*.keystore`, `*.jks`, `local.properties` ni contraseñas.
+
+## Avisos de clase (CRM)
+
+- Se programan como notificaciones de Android (`@capacitor/local-notifications`), así que suenan con la app cerrada y se conservan tras reiniciar el móvil. Se reprograman al abrir el CRM y tras cada cambio (`src/tools/crm/reminders.js`).
+- Aviso `notifyMinutes` antes de cada clase programada (hasta 60 días) y resumen a las 8:00 de cada uno de los próximos 14 días con clases; como máximo 200 avisos, los más próximos. `notifyMinutes` = 0 desactiva ambos, como en el Launcher.
+- **Riesgo:** el texto del aviso y del resumen se calcula al programar. Cualquier cambio hecho en la app lo reprograma, pero si el profesor no abre la app durante días el plan no se renueva: el resumen puede quedar desfasado respecto a lo que se esperaba (p. ej. tras cambiar la hora del móvil o de zona horaria) y, pasados 14 días, deja de haber resúmenes (60 días para los avisos de clase) hasta que se abra el CRM.
+- Alarmas exactas: `USE_EXACT_ALARM` (Android 13+) y `SCHEDULE_EXACT_ALARM` (Android 12). Si faltan, los avisos se programan sin exactitud (pueden llegar unos minutos tarde) y Ajustes del CRM lo indica con un botón para permitirlas.
