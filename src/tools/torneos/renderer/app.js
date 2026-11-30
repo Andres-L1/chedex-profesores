@@ -1,4 +1,5 @@
-// Torneos: interfaz. Los datos y el motor viven en el proceso principal (window.torneos, preload.js); aquí solo se pinta.
+// Torneos: interfaz. Los datos y el motor viven en window.torneos (adapter.js); aquí solo se pinta. Sin proyección en el móvil;
+// la navegación es la barra inferior de mountNav (entry.js), que se resalta desde render() con A.nav.
 // Los datos del usuario se insertan siempre como texto (ChedexUI.h nunca usa innerHTML).
 (function () {
   const T = window.TorneosLogic;
@@ -9,7 +10,7 @@
   const toastBox = $('toasts');
   new ResizeObserver(() => document.documentElement.style.setProperty('--toasts-h', toastBox.offsetHeight ? toastBox.offsetHeight + 24 + 'px' : '0px')).observe(toastBox);
 
-  let S = null; // Estado del núcleo: { data, views, today, warning, projection }
+  let S = null; // Estado del núcleo: { data, views, today, warning }
   let view = 'inicio';
   const ui = { id: null, tab: 'jugadores', round: 0, sort: 'rating', focus: '', open: true, docRound: 0, timerMin: 0 };
 
@@ -37,7 +38,6 @@
     try { r = await promise; } catch (e) { r = { ok: false, error: 'No se pudo comunicar con Torneos: ' + e.message }; }
     if (!r || typeof r !== 'object') r = { ok: false, error: 'Respuesta no válida de Torneos.' };
     if (r.ok && r.data) { S = r; render(); }
-    if (r.ok && r.projection && S) { S.projection = r.projection; if (!r.data) render(); }
     if (!r.ok && !r.canceled && !quiet) notify(r.error || 'Error desconocido.', 'error');
     if (r.ok && okMsg) notify(okMsg);
     return r;
@@ -56,17 +56,7 @@
     const main = $('main'), active = document.activeElement, key = ui.focus || (active && active.dataset && active.dataset.k) || '';
     ui.focus = '';
     const top = fresh ? 0 : main.scrollTop;
-    document.querySelectorAll('#nav > button').forEach((b) => {
-      const on = b.dataset.view === view;
-      b.classList.toggle('active', on);
-      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-    });
-    const open = S.data.tournaments.filter((t) => t.status !== 'terminado').slice(-6).reverse();
-    $('recentLabel').hidden = !open.length;
-    $('recent').replaceChildren(...open.map((t) => h('button', {
-      type: 'button', class: view === 'torneo' && ui.id === t.id ? 'active' : '', 'data-k': 'rec-' + t.id, title: t.name, 'aria-label': t.name,
-      'aria-current': view === 'torneo' && ui.id === t.id ? 'page' : null, onclick: () => go('torneo', { id: t.id, tab: 'jugadores', round: 0 }),
-    }, h('i', { class: 'dot s-' + t.status.replace(' ', '-'), 'aria-hidden': 'true' }), h('span', { text: t.name }))));
+    if (A.nav) A.nav.select(view === 'asistente' ? 'asistente' : 'inicio');
     $('banner').hidden = !S.warning; $('banner').textContent = S.warning || '';
     $('viewActions').replaceChildren();
     $('view').replaceChildren();
@@ -101,7 +91,7 @@
     if (!list.length) {
       root.append(h('section', { class: 'panel welcome' },
         h('h2', { text: 'Organiza tu primer torneo' }),
-        h('p', { text: 'Crea el torneo en cuatro pasos, apunta a los jugadores y Chedex empareja cada ronda, lleva la clasificación con sus desempates y lo proyecta en la tele del club. Todo se queda en este equipo.' }),
+        h('p', { text: 'Crea el torneo en cuatro pasos, apunta a los jugadores y Chedex empareja cada ronda y lleva la clasificación con sus desempates. Todo se queda en este móvil.' }),
         btn('Crear torneo', () => A.newWizard(), 'btn small', 'welcome-new')));
     }
     for (const [st, title] of [['en curso', 'En curso'], ['borrador', 'Borradores'], ['terminado', 'Terminados']]) {
@@ -112,7 +102,7 @@
   }
 
   // ---------- Panel del torneo ----------
-  const TABS = [['jugadores', 'Jugadores'], ['rondas', 'Rondas'], ['clasificacion', 'Clasificación'], ['cuadro', 'Cuadro'], ['proyeccion', 'Proyección'], ['exportar', 'Exportar']];
+  const TABS = [['jugadores', 'Jugadores'], ['rondas', 'Rondas'], ['clasificacion', 'Clasificación'], ['cuadro', 'Cuadro'], ['exportar', 'Exportar']];
   function tabs(t) {
     const list = TABS.filter(([k]) => k !== 'cuadro' || isKO(t));
     if (!list.some(([k]) => k === ui.tab)) ui.tab = 'jugadores';
@@ -173,7 +163,7 @@
     if (r.ok) { ui.tab = 'clasificacion'; render(); }
   }
 
-  const TABVIEWS = {}; // cada pestaña la registra su archivo (jugadores, rondas, clasificacion, proyeccion)
+  const TABVIEWS = {}; // cada pestaña la registra su archivo (jugadores, rondas, clasificacion, exportar)
   const VIEWS = { inicio, torneo }; // asistente.js añade «asistente»
 
   // Contexto común para los demás archivos de la interfaz (cargados después de este en index.html).
@@ -185,15 +175,8 @@
   };
 
   // ---------- Arranque ----------
-  document.querySelectorAll('#nav > button').forEach((b) => { const t = b.querySelector('span').textContent; b.title = t; b.setAttribute('aria-label', t); });
-  $('nav').addEventListener('click', (e) => {
-    const b = e.target.closest('#nav > button[data-view]');
-    if (!b) return;
-    if (b.dataset.view === 'asistente') A.newWizard(); else go(b.dataset.view);
-  });
   async function start() {
-    if (!api) { $('viewTitle').textContent = 'No se pudo iniciar Torneos'; $('view').append(empty('Falta la conexión con el Launcher. Ciérralo y vuelve a abrir Torneos.')); return; }
-    api.onProjectionClosed(() => { if (S) { S.projection.open = false; render(); } });
+    if (!api) { $('viewTitle').textContent = 'No se pudo iniciar Torneos'; $('view').append(empty('Cierra la app y vuelve a abrir Torneos.')); return; }
     const r = await call(api.get(), null, true);
     if (!r.ok) {
       $('viewTitle').textContent = 'No se pudieron cargar los datos';

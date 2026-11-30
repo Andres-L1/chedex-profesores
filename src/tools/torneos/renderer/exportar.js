@@ -1,58 +1,23 @@
-// Torneos: proyección (con cuenta atrás), exportar y copias de seguridad. Cuelga del contexto común window.TorneosApp (app.js).
+// Torneos: exportar (PDF y CSV) y copias de seguridad: proyeccion.js de Cue sin la proyección. Cuelga de window.TorneosApp (app.js).
+// En el móvil cada archivo sale por la hoja «Compartir» de Android (guardar en Archivos, Drive, correo…).
 (function () {
   const A = window.TorneosApp;
-  const { h, fmt, notify, ask, api, ui, btn, cur, call, render, deleteTournament } = A;
-
-  // ----- Proyección -----
-  const timerLeft = (P, t) => (P.timer.running ? Math.max(0, P.timer.endsAt - Date.now()) : P.timer.left || (ui.timerMin || t.roundsPlan.minutesEach) * 60e3);
-  const clock = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-  function proyeccion(t) {
-    const P = A.S.projection, mine = P.id === t.id && P.open;
-    const set = (o, msg) => call(api.projection.set(o), msg);
-    const seg = (label, key, opts, value, onpick) => h('div', { class: 'inline block' }, h('span', { class: 'flabel', text: label }),
-      h('div', { class: 'seg', role: 'group', 'aria-label': label }, opts.map(([k, txt]) => h('button', { type: 'button', text: txt, 'aria-pressed': String(value === k), 'data-k': `${key}-${k}`, onclick: () => onpick(k) }))));
-    const minutes = h('input', { id: 'tm-min', 'data-k': 'tm-min', type: 'number', min: 1, max: 600, inputmode: 'numeric', value: ui.timerMin || t.roundsPlan.minutesEach, disabled: P.timer.running || P.timer.left > 0, oninput: (e) => { ui.timerMin = Number(e.target.value) || 0; } });
-    return [
-      h('section', { class: 'panel' },
-        h('div', { class: 'panel-head' }, h('h2', { text: 'Pantalla para la sala' }), h('span', { class: 'pill ' + (mine ? 'st-ok' : 'st-borrador'), text: mine ? 'Ventana abierta' : P.open ? 'Mostrando otro torneo' : 'Ventana cerrada' })),
-        h('p', { class: 'note-info', text: 'Abre una ventana aparte para la tele o el proyector: muestra la ronda en juego, la clasificación, la cuenta atrás y el podio al terminar. Se actualiza sola cada vez que anotas algo aquí. En esa ventana, F pone pantalla completa y Esc la quita.' }),
-        h('div', { class: 'row' }, btn(mine ? 'Traer la ventana al frente' : 'Abrir proyección', () => call(api.projection.open(t.id)), 'btn small', 'pj-open'))),
-      h('section', { class: 'panel' }, h('h2', { text: 'Qué se ve' }),
-        h('div', { class: 'row' },
-          seg('Contenido', 'pm', [['auto', 'Automático'], ['ronda', 'Ronda'], ['clasificacion', 'Clasificación'], ['podio', 'Podio']], P.mode, (k) => set({ mode: k })),
-          seg('Tema', 'pt', [['oscuro', 'Oscuro'], ['claro', 'Claro']], P.theme, (k) => set({ theme: k }))),
-        h('p', { class: 'note-info', text: 'Automático alterna la ronda y la clasificación cada 20 segundos y pasa al podio cuando cierras el torneo.' })),
-      h('section', { class: 'panel' }, h('h2', { text: 'Cuenta atrás de la ronda' }),
-        h('div', { class: 'timer-row' },
-          h('b', { class: 'timer', 'data-timer': '1', 'aria-live': 'off', text: P.id === t.id ? clock(timerLeft(P, t)) : clock((ui.timerMin || t.roundsPlan.minutesEach) * 60e3) }),
-          h('div', { class: 'field small' }, h('label', { for: 'tm-min', text: 'Minutos' }), minutes),
-          h('div', { class: 'row' },
-            P.timer.running ? btn('Pausar', () => set({ timer: 'pause' }), 'btn small', 'tm-pause')
-              : btn(P.timer.left ? 'Seguir' : 'Empezar', async () => { if (P.id !== t.id || !P.open) await call(api.projection.open(t.id)); set({ timer: 'start', minutes: Number(minutes.value) }); }, 'btn small', 'tm-start'),
-            btn('Reiniciar', () => set({ timer: 'reset' }), 'btn small ghost', 'tm-reset'))),
-        h('p', { class: 'note-info', text: 'La cuenta atrás se ve en la proyección. Por defecto usa los minutos por ronda del torneo.' })),
-    ];
-  }
-  setInterval(() => {
-    const el = document.querySelector('[data-timer]'), t = cur();
-    if (el && t && A.S.projection.id === t.id && A.S.projection.timer.running) el.textContent = clock(timerLeft(A.S.projection, t));
-  }, 500);
+  const { h, fmt, notify, ask, api, ui, btn, call, render, deleteTournament } = A;
 
   // ----- Exportar y copias -----
   async function pdf(t, kind, round) {
-    const r = await call(api.pdf({ kind, id: t.id, round, open: ui.open }), null);
-    if (r.ok) notify(`PDF guardado: ${r.file.split(/[\\/]/).pop()}`);
+    const r = await call(api.pdf({ kind, id: t.id, round }), null);
+    if (r.ok) notify(`PDF listo: ${r.file.split(/[\\/]/).pop()}`);
   }
   async function csv(t) {
     const r = await call(api.csv({ id: t.id }), null);
-    if (r.ok) notify(`Clasificación guardada: ${r.file.split(/[\\/]/).pop()}`);
+    if (r.ok) notify(`Clasificación lista: ${r.file.split(/[\\/]/).pop()}`);
   }
   function exportar(t) {
     const doc = (title, desc, k, onclick, disabled) => h('div', { class: 'doc' }, h('b', { text: title }), h('small', { text: desc }), btn('Guardar', onclick, 'mini-btn', k, { disabled: disabled || null, 'aria-label': `Guardar ${title.toLowerCase()}` }));
     const rn = ui.docRound > 0 && ui.docRound <= t.rounds.length ? ui.docRound : t.rounds.length;
     return [
-      h('section', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h2', { text: 'Documentos' }),
-        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: ui.open, 'data-k': 'x-open', onchange: (e) => { ui.open = e.target.checked; } }), h('span', { text: 'Abrir el PDF al terminar' }))),
+      h('section', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h2', { text: 'Documentos' })),
         h('div', { class: 'docs' },
           doc('Cartel', 'Para colgar en el club o compartir: nombre, fecha, lugar, formato y ritmo.', 'x-cartel', () => pdf(t, 'cartel')),
           h('div', { class: 'doc' }, h('b', { text: 'Hoja de mesas' }), h('small', { text: 'Emparejamientos de una ronda para imprimir y anotar.' }),
@@ -93,7 +58,7 @@
     return h('section', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h2', { text: 'Copia de seguridad' }), btn('Actualizar', load, 'mini-btn ghost', 'bk-ref')),
       h('p', { class: 'warnbox', role: 'note' }, h('b', { text: 'La copia no está cifrada ' }), 'y puede contener nombres de menores. Guárdala en un lugar seguro y no la compartas. Incluye todos los torneos.'),
       h('div', { class: 'row' },
-        btn('Exportar copia', async () => { const r = await call(api.backup.export(), null); if (r.ok) notify(`Copia guardada: ${r.file.split(/[\\/]/).pop()}`); }, 'btn small', 'bk-exp'),
+        btn('Exportar copia', async () => { const r = await call(api.backup.export(), null); if (r.ok) notify(`Copia lista: ${r.file.split(/[\\/]/).pop()}`); }, 'btn small', 'bk-exp'),
         btn('Importar copia…', async () => {
           if (!(await ask({ title: '¿Importar una copia?', text: 'Elegirás un archivo de copia de Torneos. Sustituirá a todos los torneos actuales; antes se guarda una copia del estado actual.', ok: 'Elegir archivo', danger: false }))) return;
           const r = await call(api.backup.import(), 'Copia importada.');
@@ -105,6 +70,5 @@
   A.pdf = pdf;
   A.csv = csv;
   A.backupPanel = backupPanel;
-  A.TABVIEWS.proyeccion = proyeccion;
   A.TABVIEWS.exportar = exportar;
 })();

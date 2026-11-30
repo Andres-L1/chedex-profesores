@@ -1,16 +1,5 @@
-/* Torneos: parte de los estilos comunes de Chedex (shared/tool.css) y añade solo lo propio. */
-@import url('../../../shared/tool.css');
-
-/* ---------- Barra lateral: torneos abiertos ---------- */
-.nav-label { margin: 18px 12px 6px; font: 500 10px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: #6b6e76; }
-.recent { display: flex; flex-direction: column; gap: 2px; }
-.recent button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; background: none; color: #c9c8c2; font: 500 13.5px var(--font); text-align: left; cursor: pointer; }
-.recent button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.recent button:hover { background: var(--panel); color: var(--text); }
-.recent button.active { background: var(--panel-2); border-color: var(--line); color: var(--text); font-weight: 700; box-shadow: inset 3px 0 0 var(--orange); }
-.recent button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-.recent .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #4d5058; }
-.recent .dot.s-en-curso { background: var(--orange); }
+/* Torneos: parte de los estilos comunes de Chedex (tool.css) y añade solo lo propio. */
+@import url('tool.css');
 
 /* ---------- Inicio ---------- */
 .group { display: flex; flex-direction: column; gap: 10px; }
@@ -182,7 +171,6 @@ details.more summary:focus-visible { outline: 2px solid var(--orange); outline-o
 .toast .x { padding: 0 4px; }
 .toasts .toast:nth-last-child(n+3) { display: none; } /* solo los 2 más recientes: la franja reservada no crece sin límite */
 .app { box-sizing: border-box; padding-bottom: var(--toasts-h, 0px); }
-@media (max-width: 1060px) { .toasts { left: 80px; width: min(360px, calc(100vw - 100px)); } }
 
 /* Importar alumnos del CRM */
 .crm-dlg [data-k="crm-search"] { width: 100%; margin-bottom: 10px; }
@@ -191,3 +179,14 @@ details.more summary:focus-visible { outline: 2px solid var(--orange); outline-o
 .crm-st { align-items: center; flex-wrap: wrap; }
 .crm-st[hidden] { display: none; }
 .crm-st.off { opacity: .6; cursor: default; }
+
+/* ---------- Móvil (~360 px): sin barra lateral; la navegación es la barra inferior (mountNav) ---------- */
+.app { display: block; height: 100%; }
+.main { height: 100%; padding: 16px 14px 28px; }
+.top { margin-bottom: 14px; }
+.top h1 { font-size: 26px; overflow-wrap: anywhere; }
+.toasts { bottom: calc(var(--mnav-h) + var(--sab) + 8px); width: min(320px, calc(100vw - 24px)); }
+.tcards { grid-template-columns: minmax(0, 1fr); }
+.stats { grid-template-columns: 1fr 1fr; gap: 8px; }
+.cols { grid-template-columns: minmax(0, 1fr); }
+.panel { padding: 14px; }

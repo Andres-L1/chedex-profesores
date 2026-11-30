@@ -1,5 +1,5 @@
-/* Chedex · estilos comunes de las herramientas (CRM, Torneos): base, barra lateral, botones, campos, diálogos, avisos, tablas, pestañas. */
-@import url('theme.css');
+/* Chedex · estilos comunes de las herramientas, copia de Cue/src/shared/tool.css (sin @import: la página carga theme.css y mobile.css).
+   shortcut: duplicado en Torneos porque src/shared no tiene tool.css; moverlo a src/shared cuando lo añada el CRM. */
 
 :root { --red: #e11d2e; --red-soft: #ff8a7a; --green: #6fcf97; }
 .app { display: grid; grid-template-columns: 236px minmax(0, 1fr); height: 100%; }
@@ -180,13 +180,4 @@ legend { padding: 0; margin-bottom: 8px; font: 500 10.5px var(--mono); letter-sp
 .tabpanel { display: flex; flex-direction: column; gap: 16px; outline: none; }
 
 /* ---------- Ventanas estrechas (hasta ~900 px) ---------- */
-@media (max-width: 1060px) {
-  .app { grid-template-columns: 68px minmax(0, 1fr); }
-  .side { padding: 16px 10px; }
-  .brand { justify-content: center; padding: 0 0 18px; }
-  .wordmark, .tag, .foot, .nav span { display: none; }
-  .nav button { justify-content: center; padding: 11px 0; position: relative; }
-  .nav .count { position: absolute; top: 2px; right: 2px; min-width: 18px; padding: 0 5px; font-size: 10.5px; }
-  .main { padding: 20px 18px 32px; }
-}
 .welcome .btn { align-self: flex-start; }

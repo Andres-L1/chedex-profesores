@@ -69,7 +69,7 @@
 
   function step1(v) {
     return [
-      field('Nombre del torneo', inp('wz-name', v.name, (x) => { v.name = x; }, { maxlength: 80, placeholder: 'Por ejemplo: Abierto de primavera' }), 'Saldrá en el cartel, en los PDF y en la proyección.'),
+      field('Nombre del torneo', inp('wz-name', v.name, (x) => { v.name = x; }, { maxlength: 80, placeholder: 'Por ejemplo: Abierto de primavera' }), 'Saldrá en el cartel y en los PDF.'),
       h('div', { class: 'ideas' }, h('span', { class: 'flabel', text: 'Ideas rápidas' }),
         h('div', { class: 'row tight' }, T.NAME_IDEAS.map((idea, i) => btn(idea, () => { v.name = idea; ui.focus = 'wz-name'; render(); }, 'chip-btn', 'idea-' + i)))),
     ];

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Sin red: solo archivos propios; imágenes data: permitidas. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:">
+  <meta name="theme-color" content="#0a0a0b">
+  <title>Chedex · Torneos</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="renderer/style.css">
+  <link rel="stylesheet" href="../../shared/mobile.css">
+</head>
+<body>
+  <div class="app">
+    <main class="main" id="main">
+      <div id="banner" class="banner" role="alert" hidden></div>
+      <header class="top">
+        <div class="top-title">
+          <p class="eyebrow"><i></i><span id="viewEyebrow">Torneos</span></p>
+          <h1 id="viewTitle" tabindex="-1">Cargando…</h1>
+        </div>
+        <div id="viewActions" class="row"></div>
+      </header>
+      <div id="view" class="view"></div>
+    </main>
+  </div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!-- entry.js define window.torneos y carga la interfaz (renderer/*) y la navegación inferior. -->
+  <script src="entry.js"></script>
+</body>
+</html>
