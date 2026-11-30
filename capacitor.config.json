@@ -2,9 +2,14 @@
   "appId": "app.chedex.profesores",
   "appName": "Chedex Profesores",
   "webDir": "www",
+  "backgroundColor": "#0a0a0b",
   "plugins": {
     "CapacitorHttp": {
       "enabled": true
+    },
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
     }
   }
 }

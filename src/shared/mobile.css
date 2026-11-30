@@ -1,0 +1,81 @@
+/* Chedex Profesores · capa móvil sobre theme.css: zonas seguras, tamaños táctiles, barra inferior y menú (nav.js). */
+:root {
+  /* SystemBars de Capacitor inyecta --safe-area-inset-* (0 cuando ya rellena él la zona); env() para el navegador. */
+  --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --sal: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --sar: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --mnav-h: 62px;
+  -webkit-tap-highlight-color: transparent;
+}
+body { padding: var(--sat) var(--sar) 0 var(--sal); }
+body.with-mnav { padding-bottom: calc(var(--mnav-h) + var(--sab)); }
+
+/* ---------- Tamaños táctiles (≥ 44 px) ---------- */
+.btn, .cs-button, .cp-today, .cs-option, .cp-opt,
+input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea { min-height: 44px; }
+.cs-option, .cp-opt { display: flex; align-items: center; justify-content: center; }
+.cs-option { justify-content: flex-start; }
+.cp-nav { width: 44px; height: 44px; }
+.cp-day { height: 44px; }
+.cp-date { width: min(300px, calc(100vw - 16px)); }
+.toast .x { min-width: 44px; min-height: 44px; }
+input[type=range] { height: 44px; }
+input[type=range]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10px; }
+input[type=checkbox], input[type=radio] { width: 22px; height: 22px; }
+.btn:hover { transform: none; } /* sin hover en táctil: evita que el botón se quede «levantado» */
+
+/* Diálogos (ui.js) dentro de la pantalla y por encima del teclado. */
+dialog { max-width: calc(100vw - 24px); max-height: calc(100dvh - var(--sat) - var(--sab) - 24px); overflow-y: auto; }
+
+/* ---------- Barra inferior ---------- */
+.mnav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 46; /* por encima de la hoja del menú: la hamburguesa la cierra */
+  display: flex; height: calc(var(--mnav-h) + var(--sab));
+  padding: 0 var(--sar) var(--sab) var(--sal);
+  background: linear-gradient(180deg, #0d0e10, #0a0a0b); border-top: 1px solid var(--line);
+}
+.mnav-tab {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 6px 2px; border: 0; background: transparent; cursor: pointer;
+  color: var(--muted); font: 500 11.5px var(--font);
+}
+.mnav-tab[aria-current="page"], .mnav-tab[aria-expanded="true"] { color: var(--text); }
+.mnav-ico { position: relative; display: grid; place-items: center; width: 44px; height: 30px; border-radius: 999px; transition: background .15s; }
+.mnav-tab[aria-current="page"] .mnav-ico { background: rgba(238,123,48,.16); color: var(--orange); }
+.mnav-ico svg { width: 21px; height: 21px; }
+.mnav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mnav-tab[aria-current="page"] .mnav-label { font-weight: 700; }
+.mnav-badge {
+  position: absolute; top: -3px; right: 2px; min-width: 18px; padding: 1px 5px; border-radius: 999px;
+  background: var(--orange); color: #1a1a1a; font: 700 10.5px var(--font); text-align: center;
+}
+.mnav-badge[hidden] { display: none; }
+/* Con el teclado abierto la barra sobra: deja sitio al campo. */
+body:has(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):focus, textarea:focus, [contenteditable="true"]:focus) .mnav { display: none; }
+body.with-mnav:has(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):focus, textarea:focus, [contenteditable="true"]:focus) { padding-bottom: 0; }
+
+/* ---------- Menú hamburguesa (hoja inferior, a mano del pulgar) ---------- */
+.mnav-scrim { position: fixed; inset: 0; z-index: 44; background: rgba(0,0,0,.55); }
+.mnav-scrim[hidden], .mnav-panel[hidden] { display: none; }
+.mnav-panel {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; max-height: calc(100% - var(--sat) - 24px); overflow-y: auto;
+  padding: 18px calc(12px + var(--sar)) calc(var(--mnav-h) + var(--sab) + 8px) calc(12px + var(--sal));
+  background: var(--panel); border-top: 1px solid var(--line); border-radius: 20px 20px 0 0;
+  box-shadow: 0 -18px 40px rgba(0,0,0,.55); animation: mnav-up .2s ease both;
+}
+@keyframes mnav-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.mnav-panel .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 14px; }
+.mnav-panel .logo { width: 32px; height: 32px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+.mnav-panel .wordmark { font-weight: 800; font-size: 21px; letter-spacing: -.03em; }
+.mnav-panel .wordmark em { font-style: normal; color: var(--orange); }
+.mnav-panel .tag { margin-left: auto; font: 500 9.5px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--orange); border: 1px solid rgba(238,123,48,.5); border-radius: 6px; padding: 3px 6px; }
+.mnav-menu { display: flex; flex-direction: column; gap: 2px; }
+.mnav-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 8px; border-radius: 12px;
+  border: 1px solid transparent; background: transparent; cursor: pointer; text-align: left; color: var(--text); font: 500 15px var(--font);
+}
+.mnav-item:active { background: var(--panel-2); border-color: var(--line); }
+.mnav-item .mnav-ico { width: 36px; height: 36px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+.mnav-item .mnav-ico svg { width: 19px; height: 19px; }
+.mnav-item[data-id="tools"] { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; padding-top: 12px; }
