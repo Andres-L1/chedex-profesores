@@ -1,7 +1,7 @@
 // Solo para tests: emparejador holandés de REFERENCIA por fuerza bruta (≤ 10 jugadores). No comparte código con swiss.js:
 // enumera TODOS los candidatos de cada bracket en el orden de generación literal (C.04.3 arts. 3.6, 3.7 y 4) y elige el de
 // vector de criterios mínimo (C4…C21); a igualdad, el primero generado. Completitud y PAB por recursión exhaustiva.
-const C = require('../src/tools/torneos/engine/common.js');
+const C = require('../../../src/tools/torneos/engine/common.js');
 
 function refState(players, rounds, opts) {
   const pts = C.pointsOf(opts);

@@ -1,11 +1,16 @@
 // Torneos · motor: suizo holandés FIDE (casos de bbpPairings, referencia por fuerza bruta, validador y simulaciones),
 // liga Berger, eliminatorias, clasificación y desempates. Sin Electron ni red.
+// Copia de Cue/test/torneos-engine.test.js: el motor (CommonJS) se carga con createRequire; fixtures en test/fixtures/torneos/.
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+const require = createRequire(import.meta.url);
+const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const assert = require('assert');
 const fs = require('fs'), path = require('path');
 const E = require('../src/tools/torneos/engine');
 const { maxWeightMatching } = require('../src/tools/torneos/engine/matching');
-const { parseTrf, parseExpected } = require('./torneos-trf');
-const { refPair } = require('./torneos-reference');
+const { parseTrf, parseExpected } = require('./fixtures/torneos/torneos-trf');
+const { refPair } = require('./fixtures/torneos/torneos-reference');
 
 const err = (fn, re) => assert.throws(fn, (e) => re.test(e.message), String(re));
 const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -13,8 +18,8 @@ const key = (pairings) => pairings.filter((p) => p.black != null || p.bye === 'p
 const play = (round, R) => { for (const p of round.pairings) if (p.black != null) { const x = R(); p.result = x < 0.4 ? '1-0' : x < 0.65 ? '1/2-1/2' : x < 0.95 ? '0-1' : x < 0.975 ? '+--' : '--+'; } delete round.warnings; return round; };
 const mk = (n, rating = (i) => 2000 - i) => Array.from({ length: n }, (_, i) => ({ id: 'p' + (i + 1), name: 'Jugador ' + (i + 1), rating: rating(i), active: true }));
 
-// ---------- 1. Casos de bbpPairings (test/fixtures/bbp, Apache-2.0) ----------
-const bbp = (f) => path.join(__dirname, 'fixtures', 'bbp', f);
+// ---------- 1. Casos de bbpPairings (test/fixtures/torneos/bbp, Apache-2.0) ----------
+const bbp = (f) => path.join(__dirname, 'fixtures', 'torneos', 'bbp', f);
 for (const f of ['dutch_2025_C5', 'dutch_2025_C9', 'issue_7']) {
   const t = parseTrf(fs.readFileSync(bbp(f + '.input'), 'utf8'));
   const exp = parseExpected(fs.readFileSync(bbp(f + '.output.expected'), 'utf8')).map(([w, b]) => `${w}-${b}`).sort().join(' ');

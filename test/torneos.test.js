@@ -1,10 +1,15 @@
 // Torneos: operaciones del torneo, lista pegada y almacén (carpeta temporal). Sin Electron.
 // El motor real se prueba en sus propios tests: aquí se usa un doble mínimo (pares por orden, puntos simples)
 // para comprobar solo la lógica de la herramienta.
+// Copia de Cue/test/torneos.test.js. Cambios: módulos CommonJS con createRequire; el almacén (async, memoryStorage)
+// se prueba en torneos-adapter.test.js y el lector del CRM en crm-students.test.js.
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+const require = createRequire(import.meta.url);
+const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const assert = require('assert');
-const os = require('os'), fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path');
 const L = require('../src/tools/torneos/logic');
-const { createStore } = require('../src/tools/torneos/store');
 const E = require('../src/tools/torneos/engine-adapter');
 
 const stub = {
@@ -184,56 +189,6 @@ err(() => L.parseBackup(JSON.stringify({ version: 2, tournaments: [] })), /más 
 err(() => L.parseBackup(JSON.stringify({ tournaments: [] })), /versión/);
 err(() => L.parseBackup(JSON.stringify({ version: 1, tournaments: [{ ...d.tournaments[0], rounds: [{ n: 1, pairings: [{ white: 'fantasma', black: null }] }] }] })), /no existe/);
 
-// ---------- Almacén ----------
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'torneos-test-'));
-let clock = new Date(2026, 10, 28, 10, 0, 0);
-const store = createStore(dir, { now: () => clock, engine: E });
-assert.deepStrictEqual(store.get(), L.empty());
-const sr = store.mutate({ op: 'create', item: { name: 'Torneo de alumnos', format: 'suizo' } });
-store.mutate({ op: 'importPlayers', id: sr.id, text: 'Íñigo;1500\nZoé;1400' });
-const disk = JSON.parse(fs.readFileSync(store.file, 'utf8'));
-assert.strictEqual(disk.tournaments[0].players[0].name, 'Íñigo');
-assert.ok(!fs.readdirSync(dir).some((f) => f.endsWith('.tmp')));
-// Error de validación → nada cambia en disco.
-assert.throws(() => store.mutate({ op: 'addPlayer', id: sr.id, item: { name: 'zoe' } }));
-assert.strictEqual(JSON.parse(fs.readFileSync(store.file, 'utf8')).tournaments[0].players.length, 2);
-// Copia diaria al primer guardado del día siguiente.
-clock = new Date(2026, 10, 29, 9, 0, 0);
-store.mutate({ op: 'addPlayer', id: sr.id, item: { name: 'Nuevo' } });
-assert.ok(store.list().some((b) => b.name === 'diaria-2026-11-29.json' && b.kind === 'diaria'));
-// Exportar, importar (con copia previa) y restablecer.
-const exp = path.join(dir, 'export.json');
-store.exportTo(exp);
-store.mutate({ op: 'delete', id: sr.id });
-assert.strictEqual(store.get().tournaments.length, 0);
-store.importFrom(exp);
-assert.strictEqual(store.get().tournaments[0].players.length, 3);
-assert.ok(store.list().some((b) => b.kind === 'previa'));
-const previa = store.list().find((b) => b.kind === 'previa').name;
-store.restore(previa);
-assert.strictEqual(store.get().tournaments.length, 0);
-assert.throws(() => store.restore('../torneos.json'), /ya no existe/);
-// Borrar una copia automática: solo esa, sin tocar los torneos; nombres raros o inexistentes se rechazan.
-const nCopias = store.list().length;
-store.removeBackup(previa);
-assert.strictEqual(store.list().length, nCopias - 1);
-assert.ok(!store.list().some((b) => b.name === previa));
-assert.throws(() => store.removeBackup(previa), /ya no existe/);
-assert.throws(() => store.removeBackup('../torneos.json'), /ya no existe/);
-fs.writeFileSync(path.join(dir, 'malo.json'), '{"version":1}');
-assert.throws(() => store.importFrom(path.join(dir, 'malo.json')), /faltan los torneos/);
-assert.strictEqual(store.get().tournaments.length, 0, 'importar una copia mala no cambia nada');
-// Más de 7 copias previas → se podan.
-for (let i = 0; i < 9; i++) { clock = new Date(2026, 10, 29, 10, 0, i); store.importFrom(exp); }
-assert.strictEqual(store.list().filter((b) => b.kind === 'previa').length, 7);
-// Archivo dañado: se aparta, se empieza vacío y se avisa.
-fs.writeFileSync(store.file, '{ roto');
-const s2 = createStore(dir, { now: () => clock });
-assert.deepStrictEqual(s2.get(), L.empty());
-assert.ok(/apartado/.test(s2.warning()));
-assert.ok(fs.readdirSync(dir).some((f) => f.startsWith('torneos.corrupt-')));
-fs.rmSync(dir, { recursive: true, force: true });
-
 // ---------- Documentos (HTML puro y CSV) ----------
 const D = require('../src/tools/torneos/documents');
 const evil = apply(d, { op: 'update', id: T, item: { name: '<b>Abierto</b> & "más"', when: { notes: '<script>x</script>' } } }).data;
@@ -241,6 +196,7 @@ const et = evil.tournaments[0], viewOf = (tt) => L.view(tt, E);
 const poster = D.build(evil, viewOf, { kind: 'cartel', id: T });
 assert.ok(poster.html.includes('&lt;b&gt;Abierto&lt;/b&gt; &amp; &quot;más&quot;') && !poster.html.includes('<script>x'));
 assert.strictEqual(poster.file, 'chedex-b-abierto-b-mas-cartel.pdf');
+assert.ok(poster.html.includes('@page { size: A4;') && poster.html.includes('tfoot { display: table-row-group; }'), 'márgenes, pie y tfoot del plugin de PDF');
 const mesas = D.build(evil, viewOf, { kind: 'mesas', id: T, round: 1 });
 assert.ok(mesas.html.includes('Ronda 1 · mesas') && mesas.html.includes('José Pérez') && mesas.html.includes('Descanso solicitado'));
 assert.ok(D.build(evil, viewOf, { kind: 'acta', id: T }).html.includes('Firma del árbitro'));
@@ -258,7 +214,6 @@ assert.ok(/;1;/.test(csv) || /;0,5;/.test(csv));
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const srcOf = (d) => walk(path.join(__dirname, '..', 'src', d)).filter((f) => /\.(js|html|css)$/.test(f));
 for (const f of srcOf('tools/torneos')) assert.ok(!/(\.\.\/)+crm\/|tools\/crm\//.test(fs.readFileSync(f, 'utf8')), `Torneos importa código del CRM: ${f}`);
-for (const f of srcOf('shared')) assert.ok(!/(\.\.\/)+tools\/|src\/tools\//.test(fs.readFileSync(f, 'utf8')), `src/shared depende de una herramienta: ${f}`);
 
 // ---------- Adaptador con el motor real (src/tools/torneos/engine) ----------
 E.use(null);
@@ -291,31 +246,8 @@ assert.ok(D.build(sp, viewOf, { kind: 'clasificacion', id: RS }).html.includes('
 assert.ok(D.standingsCsv(sp.tournaments[0], spv).includes('Puntos estándar (1/½/0)'));
 
 // ---------- Importar alumnos del CRM ----------
-const CS = require('../src/shared/crm-students');
-const cdir = fs.mkdtempSync(path.join(os.tmpdir(), 'crm-students-test-'));
-const cfile = path.join(cdir, 'crm.json');
-const secret = { email: 'a@b.c', phone: 'TEL-SECRETO', notes: 'NOTA-SECRETA', goals: 'OBJ-SECRETO', payments: [{ amount: 30 }], fee: 30, contact: 'x', guardian: 'y' };
-fs.writeFileSync(cfile, JSON.stringify({ version: 3, students: [
-  { id: 's1', name: ' José Pérez ', level: '1450', lichess: 'jose_p', active: true, ...secret },
-  { id: 's2', name: 'Lucía Muñoz', level: 'Principiante', ...secret },
-  { id: 's3', name: 'Baja', level: '1800', active: false, ...secret },
-  { id: 's4', name: 'Ñandú', level: 1600, lichess: 'mal usuario!', futuro: { x: 1 } },
-  { id: 's5', name: '' }, null, 'x',
-], payments: [{ amount: 1 }] }));
-const cs = CS.readStudents(cfile);
-assert.deepStrictEqual(cs, [{ name: 'José Pérez', rating: 1450, lichess: 'jose_p' }, { name: 'Lucía Muñoz', rating: null, lichess: '' }, { name: 'Ñandú', rating: 1600, lichess: '' }]);
-for (const s of cs) assert.deepStrictEqual(Object.keys(s).sort(), ['lichess', 'name', 'rating'], 'nunca campos privados');
-assert.ok(!/@|SECRET|amount|fee/.test(JSON.stringify(cs)));
-const before = fs.readFileSync(cfile, 'utf8');
-for (const content of [null, '', '{dañado', '{"students":[]}', '{"students":[{"name":"X","active":false}]}', '[]']) {
-  if (content == null) fs.rmSync(cfile, { force: true }); else fs.writeFileSync(cfile, content);
-  assert.throws(() => CS.readStudents(cfile), /No hay alumnos del CRM en este equipo/);
-}
-assert.deepStrictEqual(fs.readdirSync(cdir).sort(), ['crm.json'], 'el lector no crea ni aparta archivos');
-fs.writeFileSync(cfile, before);
-CS.readStudents(cfile);
-assert.strictEqual(fs.readFileSync(cfile, 'utf8'), before, 'el lector no modifica el CRM');
-fs.rmSync(cdir, { recursive: true, force: true });
+// Lo que devuelve readCrmStudents (src/shared/crm-students.js, probado en crm-students.test.js).
+const cs = [{ name: 'José Pérez', rating: 1450, lichess: 'jose_p' }, { name: 'Lucía Muñoz', rating: null, lichess: '' }, { name: 'Ñandú', rating: 1600, lichess: '' }];
 // Mismo camino que añadir a mano: sin repetir nombres (tildes/mayúsculas), con rating o sin él.
 let [IS, is] = real('suizo', 'Jose PEREZ;1850');
 const ir = apply(is, { op: 'importStudents', id: IS, items: [...cs, { name: 'ñandu' }] });
