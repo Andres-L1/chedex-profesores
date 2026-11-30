@@ -1,9 +1,9 @@
-// Torneos: base de los PDF, copiada de Cue/src/shared/pdf/index.js (esc y estilos A4) y Cue/src/shared/util.js (slug).
+// Chedex · base de los PDF de las herramientas: esc, estilos A4 (Cue/src/shared/pdf/index.js) y slug (Cue/src/shared/util.js).
 // Añade @page (márgenes y pie «chedex.app · página / total», ver docs/pdf-prueba.md) y tfoot sin repetir.
-// shortcut: duplicado dentro de Torneos porque src/shared no tiene aún una base de PDF común; moverlo allí si el CRM la añade.
+// ESM: CRM y Torneos (CommonJS) lo cargan con require() (Node 22+ y esbuild lo admiten).
 // Las rutas ../../shared/… se resuelven contra https://localhost/ (raíz de www/) en el plugin PdfPrint.
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const CSS = `
+export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const CSS = `
 @font-face { font-family: 'DM Sans'; font-weight: 500; src: url(../../shared/fonts/dm-sans-latin-500-normal.woff2) format('woff2'); }
 @font-face { font-family: 'DM Sans'; font-weight: 700; src: url(../../shared/fonts/dm-sans-latin-700-normal.woff2) format('woff2'); }
 @font-face { font-family: 'DM Sans'; font-weight: 800; src: url(../../shared/fonts/dm-sans-latin-800-normal.woff2) format('woff2'); }
@@ -47,6 +47,4 @@ h3 { font-size: 10.5pt; font-weight: 800; margin: 14px 0 4px; break-after: avoid
 `;
 
 // «Ana Pérez» → «ana-perez» (máx. 40), o `fallback` si queda vacío.
-const slug = (s, fallback = '') => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || fallback;
-
-module.exports = { esc, CSS, slug };
+export const slug = (s, fallback = '') => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || fallback;

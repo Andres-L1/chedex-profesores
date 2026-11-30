@@ -1,7 +1,7 @@
 // CRM: informes en PDF (A4, estilo Chedex). buildHtml es puro (se prueba con node); el PDF lo hace htmlToPdf (adapter.js).
 // Todo texto que viene del usuario pasa por esc().
 const L = require('./logic');
-const { esc, CSS } = require('./pdf');
+const { esc, CSS } = require('../../shared/pdf-base.js');
 const U = require('./util');
 
 const fmtDate = (iso) => (L.isDate(iso) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : '');

@@ -3,7 +3,7 @@
 const L = require('./logic');
 const { finalFen } = require('./position');
 
-const { esc, CSS: BASE_CSS } = require('./pdf');
+const { esc, CSS: BASE_CSS } = require('../../shared/pdf-base.js');
 const U = require('./util');
 const MAX_POSITIONS = 12;
 const CSS = BASE_CSS + `

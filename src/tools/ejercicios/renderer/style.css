@@ -1,5 +1,12 @@
 /* Ejercicios: estilos propios sobre tool.css (copia de Cue/src/tools/ejercicios/renderer/style.css adaptada al móvil). */
 
+/* ---------- Ajustes móviles de lo común (shared/tool.css) ---------- */
+.app { display: grid; grid-template-columns: minmax(0, 1fr); }
+.main { padding: 18px 14px 28px; }
+.top h1 { font-size: 28px; }
+.stats { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.stat b { font-size: 21px; }
+
 /* ---------- Sin base ---------- */
 .hero { flex-direction: row; align-items: center; gap: 28px; padding: 28px; max-width: 920px;
   background: linear-gradient(150deg, rgba(238,123,48,.12), transparent 55%), var(--panel); border-color: rgba(238,123,48,.35); }

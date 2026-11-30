@@ -2,10 +2,11 @@
 // htmlToPdf (src/platform/pdf.js). esc() y los estilos base son los de Cue/src/shared/pdf/index.js. Todo texto del usuario pasa por esc().
 import * as L from './logic.js';
 import { SYMBOLS } from './pieces.js';
+import { esc, CSS as BASE_CSS, slug as baseSlug } from '../../shared/pdf-base.js';
 
 const LIGHT = '#f1e9dc', DARK = '#c99b74', SQ = 45;
-export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const slug = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'ficha';
+export { esc };
+export const slug = (s) => baseSlug(String(s), 'ficha');
 
 // Tablero con el bando que mueve abajo (el turno lo dice la FEN), con coordenadas.
 export function boardSvg(fen) {
@@ -44,26 +45,7 @@ export function prompt(p) {
 const fmtDate = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 // El plugin PdfPrint resuelve las rutas contra https://localhost/ (raíz de www/; «../..» no sube de ahí): ../../shared = /shared.
-const CSS = `
-@font-face { font-family: 'DM Sans'; font-weight: 500; src: url(../../shared/fonts/dm-sans-latin-500-normal.woff2) format('woff2'); }
-@font-face { font-family: 'DM Sans'; font-weight: 700; src: url(../../shared/fonts/dm-sans-latin-700-normal.woff2) format('woff2'); }
-@font-face { font-family: 'DM Sans'; font-weight: 800; src: url(../../shared/fonts/dm-sans-latin-800-normal.woff2) format('woff2'); }
-@page { size: A4; margin: 0.45in 0.45in 0.6in; @bottom-left { content: 'chedex.app'; font: 8px sans-serif; color: #8a8c92; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8px sans-serif; color: #8a8c92; } }
-* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-html, body { margin: 0; background: #fff; color: #16171a; font: 500 10.5pt/1.45 'DM Sans', 'Segoe UI', sans-serif; }
-.head { background: #0a0a0b; color: #f2f1ec; border-radius: 14px; padding: 18px 22px; display: flex; align-items: center; gap: 16px; border-bottom: 3px solid #ee7b30; }
-.head img { width: 42px; height: 42px; }
-.head .brand { font-weight: 800; font-size: 13pt; letter-spacing: -.01em; }
-.head .brand em { font-style: normal; color: #ee7b30; }
-.head h1 { margin: 2px 0 0; font-size: 18pt; font-weight: 800; letter-spacing: -.02em; }
-.head .meta { margin-left: auto; text-align: right; font-size: 9pt; color: #9a9ca3; }
-.head .meta b { color: #f2f1ec; font-weight: 700; }
-h2 { font-size: 12pt; font-weight: 800; margin: 20px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #ee7b30; break-after: avoid; }
-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
-th { text-align: left; font-weight: 700; color: #6b6d73; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .06em; padding: 6px 6px; border-bottom: 1px solid #16171a; }
-td { padding: 6px; border-bottom: 1px solid #e9e7e0; vertical-align: top; }
-tr { break-inside: avoid; }
-tfoot { display: table-row-group; }
+const CSS = BASE_CSS + `
 .sub { margin: 10px 2px 0; display: flex; gap: 18px; color: #6b6d73; font-size: 9pt; }
 .sub b { color: #16171a; }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm 6mm; margin-top: 6mm; }

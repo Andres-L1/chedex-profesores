@@ -2,7 +2,7 @@
 // El HTML es puro (se prueba con node); el PDF lo hace htmlToPdf (src/platform/pdf.js, plugin nativo).
 // Todo texto del usuario pasa por esc().
 const L = require('./logic');
-const { esc, CSS: BASE_CSS, slug: toSlug } = require('./pdf-base'); // estilos A4 base de Chedex
+const { esc, CSS: BASE_CSS, slug: toSlug } = require('../../shared/pdf-base.js'); // estilos A4 base de Chedex
 const CSS = BASE_CSS + `
 .res { font-weight: 800; text-align: center; white-space: nowrap; }
 .board { width: 54px; text-align: center; font-weight: 800; color: #c45a14; }

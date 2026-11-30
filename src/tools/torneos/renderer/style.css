@@ -1,5 +1,5 @@
 /* Torneos: parte de los estilos comunes de Chedex (tool.css) y añade solo lo propio. */
-@import url('tool.css');
+@import url('../../../shared/tool.css');
 
 /* ---------- Inicio ---------- */
 .group { display: flex; flex-direction: column; gap: 10px; }

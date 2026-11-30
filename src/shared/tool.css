@@ -1,16 +1,14 @@
-/* Copia de Cue/src/shared/tool.css sin la barra lateral (la sustituye mountNav). Candidato a src/shared/tool.css. */
-/* theme.css y mobile.css los carga index.html. */
+/* Chedex · estilos comunes de las herramientas (copia de Cue/src/shared/tool.css sin la barra lateral, que sustituye mountNav). Cada página enlaza antes theme.css. */
 
 :root { --red: #e11d2e; --red-soft: #ff8a7a; --green: #6fcf97; }
-.app { display: grid; grid-template-columns: minmax(0, 1fr); height: 100%; }
+.app { height: 100%; }
 button { font-family: var(--font); }
 h2, h3 { margin: 0; letter-spacing: -.02em; }
 
-
 /* ---------- Zona principal ---------- */
-.main { overflow-y: auto; min-width: 0; padding: 18px 14px 28px; background: radial-gradient(700px 420px at 90% 0%, rgba(238,123,48,.09), transparent 60%), var(--bg); }
+.main { overflow-y: auto; min-width: 0; padding: 26px 30px 40px; background: radial-gradient(700px 420px at 90% 0%, rgba(238,123,48,.09), transparent 60%), var(--bg); }
 .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
-.top h1 { margin: 6px 0 0; font-weight: 800; font-size: 28px; letter-spacing: -.04em; line-height: 1.05; outline: none; }
+.top h1 { margin: 6px 0 0; font-weight: 800; font-size: 34px; letter-spacing: -.04em; line-height: 1.05; outline: none; }
 .view { display: flex; flex-direction: column; gap: 16px; }
 .banner { margin-bottom: 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(225,29,46,.55); background: rgba(225,29,46,.1); color: #ffd2cc; font-size: 13.5px; overflow-wrap: anywhere; }
 .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -118,12 +116,12 @@ input.search.small { width: 200px; padding: 6px 10px; font-size: 13px; }
 .toast.error { border-color: rgba(225,29,46,.6); background: #1d1214; color: #ffd2cc; }
 @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 /* ---------- Cuadro de mando ---------- */
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
 .stat { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); color: var(--text); min-width: 0; }
 button.stat { cursor: pointer; transition: border-color .15s, transform .15s; }
 button.stat:hover { border-color: #3a3d44; transform: translateY(-1px); }
 .stat-label { font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.stat b { font-size: 21px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat b { font-size: 28px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stat small { font-size: 12.5px; color: var(--muted); }
 .stat.accent b { color: var(--orange); }
 .stat.warn { border-color: rgba(225,29,46,.55); }
