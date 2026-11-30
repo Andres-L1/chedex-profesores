@@ -6,7 +6,7 @@ App Android (Capacitor) con las herramientas de Chedex para profesores. Diseño 
 
 - Node.js 24 y npm.
 - Android Studio instalado. Se usa desde la línea de comandos:
-  - `JAVA_HOME` = `C:\Program Files\Android\Android Studio\jbr` (JDK 21; el plugin de archivos de Capacitor lo exige y el JDK 25 de Android Studio no sirve).
+  - `JAVA_HOME` = `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot` (JDK 21 Temurin; el plugin de archivos de Capacitor lo exige y el JDK 25 de Android Studio no sirve).
   - `ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`.
   - Gradle descarga solo lo que falte del SDK (plataforma 36, build-tools 35) si las licencias están aceptadas.
     Si no, aceptarlas con el gestor del SDK de Android Studio (SDK Manager).
@@ -14,7 +14,7 @@ App Android (Capacitor) con las herramientas de Chedex para profesores. Diseño 
 En PowerShell, para la sesión actual:
 
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot'
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 ```
 
