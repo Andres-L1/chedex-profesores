@@ -3,9 +3,14 @@
   "appName": "Chedex Profesores",
   "webDir": "www",
   "loggingBehavior": "none",
+  "backgroundColor": "#0a0a0b",
   "plugins": {
     "CapacitorHttp": {
       "enabled": true
+    },
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
     }
   }
 }
