@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Chedex Profesores</string>
+    <string name="title_activity_main">Chedex Profesores</string>
+    <string name="package_name">app.chedex.profesores</string>
+    <string name="custom_url_scheme">app.chedex.profesores</string>
+</resources>

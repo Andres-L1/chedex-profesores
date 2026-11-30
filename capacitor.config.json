@@ -1,0 +1,10 @@
+{
+  "appId": "app.chedex.profesores",
+  "appName": "Chedex Profesores",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}
