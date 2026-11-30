@@ -379,11 +379,13 @@
 
   // Menú «Copias de seguridad»: la sección de copias de Ajustes.
   function goBackups() { go('ajustes'); const b = $('backups'); if (b) b.scrollIntoView({ block: 'start' }); }
+  // «Atrás» de Android (nav.js): con una ficha abierta vuelve a la lista de alumnos.
+  function back() { if (view !== 'alumnos' || !ui.alumnos.sel) return false; ui.alumnos.sel = null; render(true); return true; }
 
   // Lo que usan los demás archivos (referencias que no se reasignan).
   Object.assign(C, {
     L, h, add, fmt, norm, notify, ask, choose, form, api, ui, STATUS, KIND, TSTATUS, TNEXT, REM_GROUP, VIEWS,
-    ix, nameOf, money, isLow, desc, call, save, remove, go, goBackups, render, btn, panel, empty, studentLink, studentOptions, selectEl, reminderItem, paymentTable,
+    ix, nameOf, money, isLow, desc, call, save, remove, go, goBackups, back, render, btn, panel, empty, studentLink, studentOptions, selectEl, reminderItem, paymentTable,
   });
 
   // ---------- Arranque ----------

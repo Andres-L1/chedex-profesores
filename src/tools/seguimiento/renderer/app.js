@@ -358,6 +358,7 @@ export function startApp() {
     menu: [{ id: 'add', label: 'Añadir alumno', icon: ICON_ADD, onClick: addManual },
       { id: 'class-pdf', label: 'Informe de clase', icon: ICON_PDF, onClick: () => (st.people.some((p) => p.cache) ? classPdf() : notify('Aún no hay alumnos con datos. Actualiza primero.', 'error')) }],
     onSelect: () => { st.view = 'list'; render(); $('main').scrollTop = 0; },
+    onBack: () => { if (st.view !== 'detail') return false; st.view = 'list'; render(); $('main').scrollTop = 0; return true; }, // «atrás»: ficha → lista
   });
   nav.select('list');
   let resizeTimer;

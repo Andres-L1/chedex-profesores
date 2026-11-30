@@ -57,4 +57,5 @@ C.nav = mountNav({
     { id: 'copias', label: 'Copias de seguridad', icon: ICON.copias, onClick: C.goBackups },
   ],
   onSelect: (id) => C.go(id),
+  onBack: () => C.back(),
 });

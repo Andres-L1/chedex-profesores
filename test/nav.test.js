@@ -96,6 +96,17 @@ test('atrás en una herramienta: panel → desplegable → diálogo → shell, s
   assert.deepEqual([shell, exit], [1, 0]);
 });
 
+test('atrás con una vista interna (ficha de alumno): diálogo → vista interna → shell', () => {
+  let shell = 0, inner = 1;
+  const env = { goShell: () => shell++, exit() {}, onBack: () => (inner > 0 ? (inner--, true) : false) };
+  openDialog();
+  assert.equal(handleBack(document, env), 'dialog');
+  assert.equal(inner, 1, 'el diálogo va antes que la vista interna');
+  assert.equal(handleBack(document, env), 'view');
+  assert.deepEqual([inner, shell], [0, 0]);
+  assert.equal(handleBack(document, env), 'shell', 'ya en la lista: vuelve al shell');
+});
+
 test('atrás en el shell con todo cerrado cierra la app; con un diálogo abierto, solo lo cierra', () => {
   let exit = 0;
   const env = { exit: () => exit++ };

@@ -1,5 +1,6 @@
 // Chedex Profesores · navegación móvil: barra inferior (máx. 4 secciones) + hamburguesa con el resto,
-// y botón «atrás» de Android: cierra panel/desplegable/diálogo → vuelve al shell → solo entonces cierra la app.
+// y botón «atrás» de Android: cierra panel/desplegable/diálogo → sale de la vista interna (onBack) → vuelve al shell → solo
+// entonces cierra la app.
 import { App } from '@capacitor/app';
 
 // Las herramientas viven en www/tools/<id>/index.html y el shell en www/shell/index.html.
@@ -28,14 +29,16 @@ function setPanel(doc, open) {
   else more.focus();
 }
 
-// Una pulsación de «atrás». Devuelve lo que hizo: 'panel' | 'popup' | 'dialog' | 'shell' | 'exit'.
-export function handleBack(doc, { goShell, exit }) {
+// Una pulsación de «atrás». Devuelve lo que hizo: 'panel' | 'popup' | 'dialog' | 'view' | 'shell' | 'exit'.
+// onBack(): la herramienta cierra su vista interna (p. ej. la ficha de alumno → lista) y devuelve true; false si no había.
+export function handleBack(doc, { goShell, exit, onBack }) {
   const panel = doc.getElementById('mnavPanel');
   if (panel && !panel.hidden) { setPanel(doc, false); return 'panel'; }
   // select.js y picker.js cierran su popup al perder el foco el botón (va antes que el diálogo que lo contiene).
   if (doc.querySelector('.cs-list:not([hidden]), .cp-pop:not([hidden])')) { doc.activeElement?.blur(); return 'popup'; }
   const dialogs = doc.querySelectorAll('dialog[open]');
   if (dialogs.length) { dialogs[dialogs.length - 1].close(); return 'dialog'; }
+  if (onBack?.()) return 'view';
   if (goShell) { goShell(); return 'shell'; }
   exit();
   return 'exit';
@@ -44,17 +47,17 @@ export function handleBack(doc, { goShell, exit }) {
 const TEXT_FIELD = 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]), textarea, [contenteditable="true"]';
 
 // Llamar una vez por página. Sin goShell (el shell), «atrás» con todo cerrado cierra la app.
-export function setupApp(goShellFn) {
-  App.addListener('backButton', () => handleBack(document, { goShell: goShellFn, exit: () => App.exitApp() }));
+export function setupApp(goShellFn, onBack) {
+  App.addListener('backButton', () => handleBack(document, { goShell: goShellFn, exit: () => App.exitApp(), onBack }));
   // El WebView ya se encoge con el teclado (SystemBars de Capacitor); esto centra el campo si quedó debajo.
   document.addEventListener('focusin', (e) => {
     if (e.target.matches?.(TEXT_FIELD)) setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
   });
 }
 
-// mountNav({ title, tabs: [{ id, label, icon }], menu: [{ id, label, icon, onClick }], onSelect(id) }) → { select(id), setBadge(id, n) }
+// mountNav({ title, tabs: [{ id, label, icon }], menu: [{ id, label, icon, onClick }], onSelect(id), onBack() }) → { select(id), setBadge(id, n) }
 // icon: SVG propio de la herramienta (nunca datos del usuario). Añade siempre «Todas las herramientas» al final del menú.
-export function mountNav({ title, tabs, menu = [], onSelect }, doc = document) {
+export function mountNav({ title, tabs, menu = [], onSelect, onBack }, doc = document) {
   if (tabs.length > 4) throw new Error('mountNav: la barra inferior admite como máximo 4 secciones');
   const bar = el(doc, 'nav', 'mnav');
   bar.setAttribute('aria-label', 'Secciones');
@@ -116,7 +119,7 @@ export function mountNav({ title, tabs, menu = [], onSelect }, doc = document) {
 
   doc.body.append(scrim, panel, bar);
   doc.body.classList.add('with-mnav');
-  setupApp(goShell);
+  setupApp(goShell, onBack);
 
   function select(id) {
     for (const [k, b] of tabBtns) {
