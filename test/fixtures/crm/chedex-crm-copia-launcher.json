@@ -1,0 +1,367 @@
+{
+ "version": 1,
+ "settings": {
+  "teacher": "Profe de prueba",
+  "currency": "€",
+  "reminderDays": 21,
+  "lowBalance": 1,
+  "notifyMinutes": 15,
+  "stallDays": 30
+ },
+ "students": [
+  {
+   "name": "Alumna Uno",
+   "level": "1450",
+   "lichess": "alumna_uno",
+   "goals": "Finales",
+   "id": "7e3d7868-dca7-4fbc-a222-a737386d79a6",
+   "contact": "",
+   "notes": [],
+   "active": true,
+   "createdAt": "2026-11-28",
+   "plan": {
+    "planId": "593fbeb7-4074-4dc9-ac80-e215e11060a4",
+    "name": "Plan principiante",
+    "topics": [
+     {
+      "id": "pri-tac-1",
+      "block": "Tácticas",
+      "title": "La clavada",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     },
+     {
+      "id": "pri-tac-2",
+      "block": "Tácticas",
+      "title": "Ataque doble y horquilla",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     },
+     {
+      "id": "pri-tac-3",
+      "block": "Tácticas",
+      "title": "Ataque a la descubierta",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     },
+     {
+      "id": "pri-tac-4",
+      "block": "Tácticas",
+      "title": "Mates en una jugada",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     },
+     {
+      "id": "pri-fin-1",
+      "block": "Finales",
+      "title": "Mate con dama y rey",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     },
+     {
+      "id": "pri-fin-2",
+      "block": "Finales",
+      "title": "Mate con torre y rey",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     },
+     {
+      "id": "pri-fin-3",
+      "block": "Finales",
+      "title": "Regla del cuadrado",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     },
+     {
+      "id": "pri-fin-4",
+      "block": "Finales",
+      "title": "Rey y peón contra rey",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     },
+     {
+      "id": "pri-ape-1",
+      "block": "Aperturas",
+      "title": "Principios de apertura",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     },
+     {
+      "id": "pri-ape-2",
+      "block": "Aperturas",
+      "title": "Partida italiana",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     },
+     {
+      "id": "pri-ape-3",
+      "block": "Aperturas",
+      "title": "Defenderse del mate del pastor",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     },
+     {
+      "id": "pri-ape-4",
+      "block": "Aperturas",
+      "title": "Errores típicos de apertura",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     },
+     {
+      "id": "pri-est-1",
+      "block": "Estrategia",
+      "title": "Valor de las piezas y cambios",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     },
+     {
+      "id": "pri-est-2",
+      "block": "Estrategia",
+      "title": "Piezas colgadas",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     },
+     {
+      "id": "pri-est-3",
+      "block": "Estrategia",
+      "title": "Coordinación de piezas",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     },
+     {
+      "id": "pri-est-4",
+      "block": "Estrategia",
+      "title": "Un plan tras la apertura",
+      "status": "pendiente",
+      "note": "",
+      "updated": "2026-11-28",
+      "taskIds": []
+     }
+    ]
+   },
+   "color": "azul"
+  },
+  {
+   "name": "Alumno Dos",
+   "level": "Principiante",
+   "id": "d68336fa-d5cd-4c8b-8045-7345677e23b3",
+   "lichess": "",
+   "goals": "",
+   "contact": "",
+   "notes": [],
+   "active": true,
+   "createdAt": "2026-11-28"
+  }
+ ],
+ "lessons": [
+  {
+   "studentId": "7e3d7868-dca7-4fbc-a222-a737386d79a6",
+   "date": "2026-12-01",
+   "time": "18:00",
+   "minutes": 60,
+   "id": "fa60404b-c1d9-41ef-993e-2f86d3f9aed4",
+   "status": "programada",
+   "note": "",
+   "seriesId": "dbc9f065-0759-4faa-bfef-e2e40aed62ed"
+  },
+  {
+   "studentId": "7e3d7868-dca7-4fbc-a222-a737386d79a6",
+   "time": "18:00",
+   "minutes": 60,
+   "note": "",
+   "date": "2026-12-08",
+   "status": "programada",
+   "id": "32a70d1b-ee1f-4bc6-95f1-df9eaa8afb87",
+   "seriesId": "dbc9f065-0759-4faa-bfef-e2e40aed62ed"
+  },
+  {
+   "studentId": "7e3d7868-dca7-4fbc-a222-a737386d79a6",
+   "time": "18:00",
+   "minutes": 60,
+   "note": "",
+   "date": "2026-12-15",
+   "status": "programada",
+   "id": "ebc2937c-f1d6-44bb-9489-110f82a9a5c5",
+   "seriesId": "dbc9f065-0759-4faa-bfef-e2e40aed62ed"
+  },
+  {
+   "studentId": "7e3d7868-dca7-4fbc-a222-a737386d79a6",
+   "time": "18:00",
+   "minutes": 60,
+   "note": "",
+   "date": "2026-12-22",
+   "status": "programada",
+   "id": "1a75e5ba-7dee-4cef-b70b-108eb0baf9e9",
+   "seriesId": "dbc9f065-0759-4faa-bfef-e2e40aed62ed"
+  },
+  {
+   "studentId": "d68336fa-d5cd-4c8b-8045-7345677e23b3",
+   "date": "2026-11-27",
+   "time": "17:00",
+   "minutes": 45,
+   "status": "hecha",
+   "note": "Aperturas",
+   "id": "993cbe85-06ce-44fd-923a-187ec165a7e5"
+  }
+ ],
+ "payments": [
+  {
+   "studentId": "7e3d7868-dca7-4fbc-a222-a737386d79a6",
+   "date": "2026-11-20",
+   "amount": 12000,
+   "lessons": 4,
+   "note": "Bono 4",
+   "id": "dadd5c14-6e7a-42a3-bf2f-2673763518a3"
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Mate en 2",
+   "kind": "posicion",
+   "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+   "note": "Td8#",
+   "id": "cc2eff7f-f271-4051-b297-ce63275fc24d",
+   "pgn": "",
+   "link": "",
+   "assigned": []
+  }
+ ],
+ "plans": [
+  {
+   "name": "Plan principiante",
+   "level": "Principiante",
+   "topics": [
+    {
+     "id": "pri-tac-1",
+     "block": "Tácticas",
+     "title": "La clavada",
+     "description": "Clavada absoluta y relativa; cómo aprovecharla y cómo deshacerla."
+    },
+    {
+     "id": "pri-tac-2",
+     "block": "Tácticas",
+     "title": "Ataque doble y horquilla",
+     "description": "Una pieza ataca dos objetivos a la vez; horquillas de caballo y de peón."
+    },
+    {
+     "id": "pri-tac-3",
+     "block": "Tácticas",
+     "title": "Ataque a la descubierta",
+     "description": "Mover una pieza para destapar el ataque de otra; el jaque a la descubierta."
+    },
+    {
+     "id": "pri-tac-4",
+     "block": "Tácticas",
+     "title": "Mates en una jugada",
+     "description": "Mate del pasillo, mate con la dama apoyada y patrones básicos."
+    },
+    {
+     "id": "pri-fin-1",
+     "block": "Finales",
+     "title": "Mate con dama y rey",
+     "description": "Técnica de la caja para llevar al rey rival al borde sin ahogarlo."
+    },
+    {
+     "id": "pri-fin-2",
+     "block": "Finales",
+     "title": "Mate con torre y rey",
+     "description": "Cortar al rey por filas o columnas y la oposición de los reyes."
+    },
+    {
+     "id": "pri-fin-3",
+     "block": "Finales",
+     "title": "Regla del cuadrado",
+     "description": "Saber si el rey alcanza a un peón pasado sin calcular jugada a jugada."
+    },
+    {
+     "id": "pri-fin-4",
+     "block": "Finales",
+     "title": "Rey y peón contra rey",
+     "description": "La oposición y las casillas clave para coronar o hacer tablas."
+    },
+    {
+     "id": "pri-ape-1",
+     "block": "Aperturas",
+     "title": "Principios de apertura",
+     "description": "Controlar el centro, desarrollar las piezas menores y enrocar pronto."
+    },
+    {
+     "id": "pri-ape-2",
+     "block": "Aperturas",
+     "title": "Partida italiana",
+     "description": "1.e4 e5 2.Cf3 Cc6 3.Ac4: ideas para ambos bandos."
+    },
+    {
+     "id": "pri-ape-3",
+     "block": "Aperturas",
+     "title": "Defenderse del mate del pastor",
+     "description": "Reconocer el ataque a f7/f2 y desarrollarse defendiéndolo."
+    },
+    {
+     "id": "pri-ape-4",
+     "block": "Aperturas",
+     "title": "Errores típicos de apertura",
+     "description": "Sacar la dama pronto, mover la misma pieza varias veces, olvidar el enroque."
+    },
+    {
+     "id": "pri-est-1",
+     "block": "Estrategia",
+     "title": "Valor de las piezas y cambios",
+     "description": "Cuándo conviene cambiar y cómo contar el material."
+    },
+    {
+     "id": "pri-est-2",
+     "block": "Estrategia",
+     "title": "Piezas colgadas",
+     "description": "Revisar en cada jugada qué piezas quedan sin defensa, propias y rivales."
+    },
+    {
+     "id": "pri-est-3",
+     "block": "Estrategia",
+     "title": "Coordinación de piezas",
+     "description": "Que las piezas trabajen juntas en vez de atacar solas."
+    },
+    {
+     "id": "pri-est-4",
+     "block": "Estrategia",
+     "title": "Un plan tras la apertura",
+     "description": "Elegir un objetivo sencillo: una columna, una pieza mala del rival o un peón débil."
+    }
+   ],
+   "id": "593fbeb7-4074-4dc9-ac80-e215e11060a4"
+  }
+ ],
+ "futuro": {
+  "origen": "launcher"
+ }
+}
