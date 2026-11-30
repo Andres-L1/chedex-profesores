@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Solo archivos propios; imágenes data: permitidas. Lichess se consulta con CapacitorHttp (nativo), no desde la página. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:">
+  <meta name="theme-color" content="#0a0a0b">
+  <title>Chedex · Seguimiento</title>
+  <link rel="stylesheet" href="../../shared/theme.css">
+  <link rel="stylesheet" href="renderer/tool.css">
+  <link rel="stylesheet" href="../../shared/mobile.css">
+  <link rel="stylesheet" href="renderer/style.css">
+</head>
+<body>
+  <main class="main" id="main">
+    <div id="banner" class="banner" role="alert" hidden></div>
+    <header class="top">
+      <div class="top-title">
+        <p class="eyebrow"><i></i><span id="viewEyebrow">Seguimiento</span></p>
+        <h1 id="viewTitle" tabindex="-1">Cargando…</h1>
+      </div>
+      <div id="viewActions" class="row"></div>
+    </header>
+    <div id="progress" class="progress" role="status" aria-live="polite" hidden><span id="progressText"></span><i><b id="progressBar"></b></i></div>
+    <div id="view" class="view"></div>
+  </main>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="entry.js"></script>
+</body>
+</html>
