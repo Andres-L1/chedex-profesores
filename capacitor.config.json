@@ -2,6 +2,7 @@
   "appId": "app.chedex.profesores",
   "appName": "Chedex Profesores",
   "webDir": "www",
+  "loggingBehavior": "none",
   "plugins": {
     "CapacitorHttp": {
       "enabled": true
