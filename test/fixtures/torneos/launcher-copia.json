@@ -1,0 +1,105 @@
+{
+ "version": 1,
+ "tournaments": [
+  {
+   "name": "Abierto del Launcher",
+   "format": "suizo",
+   "roundsPlan": {
+    "total": 3,
+    "minutesEach": 55
+   },
+   "when": {
+    "date": "2026-11-28",
+    "time": "17:00",
+    "place": "Club",
+    "mode": "presencial",
+    "platform": "",
+    "link": "",
+    "notes": ""
+   },
+   "id": "9aee9490-2a28-45b3-be51-0d8f5589b999",
+   "createdAt": "2026-11-28",
+   "status": "en curso",
+   "players": [
+    {
+     "name": "Ana Ruiz",
+     "rating": 1800,
+     "fideId": "",
+     "id": "9a37d53d-9da1-4689-b03a-cbf8e96d0fb5",
+     "active": true,
+     "byeRounds": []
+    },
+    {
+     "name": "Bea Gil",
+     "rating": 1700,
+     "fideId": "",
+     "id": "5636ebc7-8235-4cc4-8666-e4225ddb6172",
+     "active": true,
+     "byeRounds": []
+    },
+    {
+     "name": "Carla Sanz",
+     "rating": 1600,
+     "fideId": "",
+     "id": "1b94ee46-9634-4602-82fe-8dfb36e2eb55",
+     "active": true,
+     "byeRounds": []
+    },
+    {
+     "name": "Dani Pons",
+     "rating": 1500,
+     "fideId": "",
+     "id": "51f60cee-bbeb-4bd5-95c5-b53e7aa703a4",
+     "active": true,
+     "byeRounds": []
+    }
+   ],
+   "rounds": [
+    {
+     "n": 1,
+     "pairings": [
+      {
+       "board": 1,
+       "white": "9a37d53d-9da1-4689-b03a-cbf8e96d0fb5",
+       "black": "1b94ee46-9634-4602-82fe-8dfb36e2eb55",
+       "result": "1-0"
+      },
+      {
+       "board": 2,
+       "white": "51f60cee-bbeb-4bd5-95c5-b53e7aa703a4",
+       "black": "5636ebc7-8235-4cc4-8666-e4225ddb6172",
+       "result": "1-0"
+      }
+     ]
+    }
+   ],
+   "pace": {
+    "preset": "otro",
+    "minutes": 15,
+    "increment": 10
+   },
+   "capacity": 0,
+   "options": {
+    "tiebreaks": [
+     "buchholzCut1",
+     "buchholz",
+     "sonnebornBerger",
+     "directEncounter",
+     "wins"
+    ],
+    "pairing": "dutch",
+    "twoGames": false,
+    "points": {
+     "win": 1,
+     "draw": 0.5,
+     "loss": 0,
+     "bye": 1
+    }
+   },
+   "campoNuevo": "sí"
+  }
+ ],
+ "futuro": {
+  "x": 1
+ }
+}
