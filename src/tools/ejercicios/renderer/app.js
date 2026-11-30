@@ -176,7 +176,7 @@
   async function generate() {
     const o = { themes: [...f.themes], minRating: f.min, maxRating: f.max, count: f.count, title: f.title, student: f.student, solutions: f.solutions, noRepeat: f.noRepeat };
     const r = await call(api.preview(o));
-    if (r.ok) { prev = r; render(); }
+    if (r.ok) { prev = r; render(); document.querySelector('.pv')?.scrollIntoView(); } // en el móvil la vista previa queda bajo el formulario
   }
   async function savePdf() {
     const r = await call(api.pdf({}));
