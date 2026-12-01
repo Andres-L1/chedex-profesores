@@ -54,7 +54,7 @@ const CSS = BASE_CSS + `
 .pz .lbl { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 9pt; font-weight: 700; }
 .pz .n { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 6px; background: #ee7b30; color: #fff; font-size: 8.5pt; font-weight: 800; }
 .pz .elo { margin-left: auto; color: #9d9d9d; font-size: 7.5pt; font-weight: 500; }
-.pz img { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; border: 1px solid #d8d2c6; }
+.pz img, .pz .bd { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; border: 1px solid #d8d2c6; }
 .pz .ans { margin-top: 6px; height: 12px; border-bottom: 1px solid #c9c4b8; }
 .sol { break-before: page; }
 .sol td:first-child { width: 34px; font-weight: 800; color: #c45a14; }
@@ -65,7 +65,9 @@ export function sheetHtml({ title, student, date, items, solutions }) {
   const pages = [];
   for (let i = 0; i < items.length; i += 9) pages.push(items.slice(i, i + 9));
   const cell = (p, i) => `<div class="pz"><div class="lbl"><span class="n">${i + 1}</span><span>${esc(prompt(p))}</span><span class="elo">${esc(p.rating)}</span></div>` +
-    `<img src="${boardDataUrl(p.fen)}" alt=""><div class="ans"></div></div>`;
+    // SVG en línea (no <img>): el WebView lo imprime como vector; un <img> SVG sale rasterizado y borroso.
+    // Los ids de símbolos/degradados se repiten entre tableros, pero su contenido es idéntico.
+    `${boardSvg(p.fen).replace('<svg ', '<svg class="bd" ')}<div class="ans"></div></div>`;
   const body = pages.map((pg, k) => `<section class="page"><div class="grid">${pg.map((p, j) => cell(p, k * 9 + j)).join('')}</div></section>`).join('');
   const sol = solutions ? `<section class="sol"><h2>Soluciones</h2><table><thead><tr><th>Nº</th><th>Turno</th><th>Solución</th></tr></thead><tbody>` +
     items.map((p, i) => `<tr><td>${i + 1}</td><td>${p.turn === 'w' ? 'Blancas' : 'Negras'}</td><td>${esc(L.solutionText(p.fen, p.solution))}</td></tr>`).join('') +
