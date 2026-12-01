@@ -11,16 +11,14 @@ export function createStorage(b) {
     // Si un corte dejó el archivo apartado a mitad del cambio (ver write), se lee el apartado.
     read: async (p) => (await b.readFile(p)) ?? (await b.readFile(bak(p))),
 
-    // Temporal + renombrar. Si renombrar no pisa el existente (Android), se aparta el viejo como .bak, se renombra
-    // y se borra el .bak: en ningún momento faltan a la vez el archivo viejo y el nuevo.
+    // Temporal + apartar el viejo como .bak + renombrar. Nunca se renombra sobre un archivo existente (en Android el plugin
+    // borra el destino antes y un corte dejaría solo el .tmp): en ningún momento faltan a la vez el viejo (como .bak) y el nuevo.
     async write(p, text) {
       const tmp = `${p}.tmp`;
       try {
         await b.writeFile(tmp, text);
-        try { await b.rename(tmp, p); } catch {
-          if ((await b.readFile(p)) !== null) { await b.deleteFile(bak(p)); await b.rename(p, bak(p)); }
-          await b.rename(tmp, p);
-        }
+        if ((await b.readFile(p)) !== null) { await b.deleteFile(bak(p)); await b.rename(p, bak(p)); }
+        await b.rename(tmp, p);
       } catch (e) {
         try { await b.deleteFile(tmp); } catch { /* el corte también impide limpiar */ }
         throw e;
