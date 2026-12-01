@@ -79,3 +79,8 @@ body.with-mnav:has(input:not([type=checkbox]):not([type=radio]):not([type=range]
 .mnav-item .mnav-ico { width: 36px; height: 36px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
 .mnav-item .mnav-ico svg { width: 19px; height: 19px; }
 .mnav-item[data-id="tools"] { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; padding-top: 12px; }
+
+/* Selectores de pestañas/rangos: una sola fila con desplazamiento lateral en vez de partirse en dos. */
+.seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.seg::-webkit-scrollbar { display: none; }
+.seg button { flex: none; white-space: nowrap; }

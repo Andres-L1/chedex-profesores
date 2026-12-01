@@ -15,5 +15,6 @@ window.ejerciciosNav = mountNav({
     { id: 'base', label: 'Base', icon: svg('<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>') },
   ],
   onSelect: (id) => document.dispatchEvent(new CustomEvent('nav:select', { detail: id })),
+  onBack: () => window.ejerciciosBack?.() ?? false,
 });
 import('./renderer/app.js'); // después de definir window.ejercicios (los import estáticos se evaluarían antes)

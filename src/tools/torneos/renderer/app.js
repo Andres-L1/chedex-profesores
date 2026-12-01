@@ -130,6 +130,7 @@
     const t = cur(), v = vw(t), closed = t.status === 'terminado';
     setTitle(t.name, `${STATUS[t.status]} · ${T.FORMATS[t.format][0]} · ${whenText(t)}`);
     actions.append(...[
+      btn('‹ Mis torneos', () => go('inicio'), 'btn small ghost', 'act-back'),
       btn('Editar datos', () => A.editWizard(t), 'btn small ghost', 'act-edit'),
       btn('Borrar', () => deleteTournament(t), 'btn small ghost danger-text', 'act-del'),
       closed ? btn('Reabrir', () => save({ op: 'reopen', id: t.id }, 'Torneo reabierto.'), 'btn small ghost', 'act-reopen')
@@ -169,6 +170,8 @@
   // Contexto común para los demás archivos de la interfaz (cargados después de este en index.html).
   // S se reasigna en call(): se lee siempre con el getter A.S, nunca con una copia.
   const A = window.TorneosApp = {
+    // «atrás» de Android: cualquier vista distinta de la lista vuelve a «Mis torneos». false si ya está en ella.
+    goBack: () => { if (!S || view === 'inicio') return false; A.clearWizard?.(); go('inicio'); return true; },
     T, h, add, fmt, notify, modal, ask, choose, form, $, api, ui, get S() { return S; },
     STATUS, RES_SHORT, KEYS, pts, tb, cur, vw, names, isKO, whenText, whereText, paceText, roundLabel, btn, empty, panel,
     call, save, go, render, setTitle, deleteTournament, generate, closeT, TABVIEWS, VIEWS,

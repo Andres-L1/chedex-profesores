@@ -197,6 +197,7 @@
   }
 
   // ---------- Arranque ----------
+  window.ejerciciosBack = () => { if (view === 'ficha') return false; view = 'ficha'; render(); $('viewTitle').focus(); return true; }; // «atrás»: Base → Nueva ficha
   document.addEventListener('nav:select', (e) => { view = e.detail; render(); $('viewTitle').focus(); });
   api.onChange((s) => { S = s; render(); });
   Promise.resolve(api.students()).then((r) => { if (r && r.ok) { students = r.students; render(); } }).catch(() => {});
