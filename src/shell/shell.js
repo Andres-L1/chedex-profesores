@@ -1,5 +1,7 @@
 // Chedex Profesores · shell: listado de las herramientas (datos de manifest.js de cada una en Cue) y paso a su página.
+import { App } from '@capacitor/app';
 import { setupApp } from '../shared/nav.js';
+import { checkUpdate, DOWNLOAD_URL } from '../shared/update.js';
 
 export const TOOLS = [
   {
@@ -55,4 +57,23 @@ function card(t) {
 if (typeof document !== 'undefined' && document.getElementById('tools')) {
   document.getElementById('tools').replaceChildren(...TOOLS.map(card));
   setupApp(); // en el shell, «atrás» con todo cerrado cierra la app
+  mountUpdates();
+}
+
+// Perfil: versión instalada y «Buscar actualizaciones». Android no deja instalar solo: se abre la descarga y el usuario confirma.
+function mountUpdates() {
+  const btn = document.getElementById('updBtn'), msg = document.getElementById('updMsg'), ver = document.getElementById('ver');
+  let current = '', newer = false;
+  App.getInfo().then((i) => { current = i.version; ver.textContent = 'v' + i.version; }).catch(() => {});
+  btn.addEventListener('click', async () => {
+    if (newer) { window.location.href = DOWNLOAD_URL; return; } // el navegador del sistema descarga el APK
+    btn.disabled = true; msg.textContent = 'Comprobando…';
+    try {
+      const r = await checkUpdate(current || '0');
+      newer = r.newer;
+      msg.textContent = r.newer ? `Hay una versión nueva: ${r.latest}. Descárgala e instálala sobre esta: no pierdes datos.` : 'Tienes la última versión.';
+      btn.textContent = r.newer ? 'Descargar ' + r.latest : 'Buscar actualizaciones';
+    } catch (e) { msg.textContent = e.message; }
+    btn.disabled = false;
+  });
 }
