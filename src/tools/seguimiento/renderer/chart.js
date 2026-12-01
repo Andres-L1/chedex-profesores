@@ -10,7 +10,7 @@ let uid = 0;
 export function chartSvg(points, { width = 640, height = 240, mini = false, theme = 'dark', compare = [] } = {}) {
   const C = theme === 'light'
     ? { grid: '#e9e7e0', text: '#6b6d73', bg: '#ffffff', cmp: '#3b6fd4' }
-    : { grid: '#22252b', text: '#9a9ca3', bg: '#121316', cmp: '#7aa2f7' };
+    : { grid: '#232323', text: '#9d9d9d', bg: '#121212', cmp: '#7aa2f7' };
   const cmp = (Array.isArray(compare) ? compare : []).filter((c) => c && Array.isArray(c.points) && c.points.length);
   const fs = Math.max(11, Math.round(width / 66)); // rótulos legibles al escalar la gráfica al ancho del panel
   const head = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" font-family="DM Sans, Segoe UI, sans-serif" role="img"`;

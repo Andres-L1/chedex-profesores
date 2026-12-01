@@ -55,7 +55,7 @@ details.more summary:focus-visible { outline: 2px solid var(--orange); outline-o
 .tblist li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 11px; border: 1px solid transparent; }
 .tblist li.on { background: var(--panel); border-color: var(--line); }
 .tblist li:not(.on) b { color: var(--muted); }
-.icon-btn:disabled { opacity: .35; cursor: default; border-color: #2f323a; }
+.icon-btn:disabled { opacity: .35; cursor: default; border-color: #2f2f2f; }
 
 .wz-preview { position: sticky; top: 0; display: flex; flex-direction: column; gap: 10px; }
 .poster { display: flex; flex-direction: column; gap: 10px; aspect-ratio: 210 / 297; padding: 26px 24px; border-radius: 18px; overflow: hidden;
@@ -100,7 +100,7 @@ details.more summary:focus-visible { outline: 2px solid var(--orange); outline-o
 .pl.w { text-align: right; align-items: flex-end; }
 .pl.w b::after, .pl.b b::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 2px; vertical-align: 1px; }
 .pl.w b::after { margin-left: 8px; background: #f2f1ec; }
-.pl.b b::before { margin-right: 8px; background: #16171a; border: 1px solid #5d6068; }
+.pl.b b::before { margin-right: 8px; background: #161616; border: 1px solid #5d6068; }
 .resbox { display: flex; align-items: center; gap: 6px; }
 .resbtns { display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; background: var(--panel); border: 1px solid var(--line); }
 .rb { min-width: 48px; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: 800 14px var(--font); cursor: pointer; font-variant-numeric: tabular-nums; }

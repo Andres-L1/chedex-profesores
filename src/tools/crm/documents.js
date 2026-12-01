@@ -11,7 +11,7 @@ const CSS = BASE_CSS + `
 .pz { break-inside: avoid; }
 .pz h3 { margin: 0 0 5px; font-size: 10pt; font-weight: 800; overflow-wrap: anywhere; }
 .pz h3 span { color: #c45a14; }
-.bd { display: grid; grid-template-columns: repeat(8, 1fr); border: 2px solid #16171a; }
+.bd { display: grid; grid-template-columns: repeat(8, 1fr); border: 2px solid #161616; }
 .sq { position: relative; aspect-ratio: 1; background: #eee6d8; }
 .sq.d { background: #b99a7a; }
 .sq img { display: block; width: 100%; height: 100%; }
@@ -19,14 +19,14 @@ const CSS = BASE_CSS + `
 .sq.d i { color: #f4ede2; }
 .sq i.r { top: 1px; left: 2px; } .sq i.f { bottom: 0; right: 2px; }
 .turn { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 9pt; font-weight: 700; }
-.turn b { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #16171a; background: #fff; }
-.turn b.b { background: #16171a; }
+.turn b { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #161616; background: #fff; }
+.turn b.b { background: #161616; }
 .line { display: flex; gap: 24px; margin-top: 14px; font-size: 10pt; }
-.line span { flex: 1; border-bottom: 1px solid #16171a; padding-bottom: 2px; }
+.line span { flex: 1; border-bottom: 1px solid #161616; padding-bottom: 2px; }
 .sol { break-before: page; }
 .sol ol { margin: 0; padding-left: 20px; }
 .sol li { padding: 6px 0; border-bottom: 1px solid #e9e7e0; break-inside: avoid; }
-.amount { font-size: 26pt; font-weight: 800; letter-spacing: -.02em; color: #16171a; }
+.amount { font-size: 26pt; font-weight: 800; letter-spacing: -.02em; color: #161616; }
 .receipt .dl { margin-top: 16px; font-size: 11pt; gap: 8px 22px; }
 .legal { margin-top: 28px; padding: 10px 14px; border: 1px solid #e3e1da; border-radius: 10px; color: #6b6d73; font-size: 9pt; }
 `;

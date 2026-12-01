@@ -47,13 +47,13 @@ const fmtDate = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 
 // El plugin PdfPrint resuelve las rutas contra https://localhost/ (raíz de www/; «../..» no sube de ahí): ../../shared = /shared.
 const CSS = BASE_CSS + `
 .sub { margin: 10px 2px 0; display: flex; gap: 18px; color: #6b6d73; font-size: 9pt; }
-.sub b { color: #16171a; }
+.sub b { color: #161616; }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm 6mm; margin-top: 6mm; }
 .page + .page { break-before: page; }
 .pz { break-inside: avoid; }
 .pz .lbl { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 9pt; font-weight: 700; }
 .pz .n { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 6px; background: #ee7b30; color: #fff; font-size: 8.5pt; font-weight: 800; }
-.pz .elo { margin-left: auto; color: #9a9ca3; font-size: 7.5pt; font-weight: 500; }
+.pz .elo { margin-left: auto; color: #9d9d9d; font-size: 7.5pt; font-weight: 500; }
 .pz img { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; border: 1px solid #d8d2c6; }
 .pz .ans { margin-top: 6px; height: 12px; border-bottom: 1px solid #c9c4b8; }
 .sol { break-before: page; }

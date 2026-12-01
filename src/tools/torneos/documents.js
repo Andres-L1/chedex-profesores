@@ -6,23 +6,23 @@ const { esc, CSS: BASE_CSS, slug: toSlug } = require('../../shared/pdf-base.js')
 const CSS = BASE_CSS + `
 .res { font-weight: 800; text-align: center; white-space: nowrap; }
 .board { width: 54px; text-align: center; font-weight: 800; color: #c45a14; }
-.blank { display: inline-block; min-width: 70px; border-bottom: 1px solid #16171a; }
+.blank { display: inline-block; min-width: 70px; border-bottom: 1px solid #161616; }
 .rank { width: 34px; text-align: center; font-weight: 800; }
 .pname { min-width: 42mm; } /* el nombre no se parte en tres líneas por las columnas de desempate */
 tr.top td { background: #fdf3ea; }
 .legend { margin-top: 12px; color: #6b6d73; font-size: 8.5pt; }
 .sign { display: flex; gap: 40px; margin-top: 46px; font-size: 9.5pt; }
-.sign span { flex: 1; border-top: 1px solid #16171a; padding-top: 4px; color: #6b6d73; }
+.sign span { flex: 1; border-top: 1px solid #161616; padding-top: 4px; color: #6b6d73; }
 .poster { min-height: 255mm; display: flex; flex-direction: column; justify-content: space-between; padding: 22mm 18mm; border-radius: 16px;
   background: radial-gradient(120mm 90mm at 85% 8%, rgba(238,123,48,.35), transparent 70%), #0a0a0b; color: #f2f1ec; }
 .poster .brand { font-weight: 800; font-size: 15pt; } .poster .brand em { font-style: normal; color: #ee7b30; }
 .poster .kicker { margin: 26mm 0 4mm; font-size: 10pt; letter-spacing: .3em; text-transform: uppercase; color: #ee7b30; font-weight: 800; }
 .poster h1 { margin: 0; font-size: 46pt; line-height: 1.02; letter-spacing: -.035em; font-weight: 800; overflow-wrap: anywhere; }
 .poster .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm 10mm; margin-top: 16mm; }
-.poster .facts small { display: block; font-size: 8.5pt; letter-spacing: .2em; text-transform: uppercase; color: #9a9ca3; }
+.poster .facts small { display: block; font-size: 8.5pt; letter-spacing: .2em; text-transform: uppercase; color: #9d9d9d; }
 .poster .facts b { display: block; font-size: 17pt; margin-top: 1mm; overflow-wrap: anywhere; }
 .poster .notes { margin-top: 12mm; font-size: 11.5pt; color: #d6d4cc; white-space: pre-wrap; overflow-wrap: anywhere; }
-.poster .foot { display: flex; justify-content: space-between; align-items: flex-end; border-top: 2px solid #ee7b30; padding-top: 5mm; font-size: 10pt; color: #9a9ca3; }
+.poster .foot { display: flex; justify-content: space-between; align-items: flex-end; border-top: 2px solid #ee7b30; padding-top: 5mm; font-size: 10pt; color: #9d9d9d; }
 .poster .foot img { width: 40px; height: 40px; }
 `;
 
