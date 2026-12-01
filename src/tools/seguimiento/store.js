@@ -46,7 +46,7 @@ export const crmStudents = (storage) => readCrmStudents(storage).then((l) => l.f
 // y se da con la modalidad 'general' calculada (en disco no se guarda).
 export function listPeople(crm, data) {
   const cacheFor = (id, u) => { const c = data.cache[id]; return c && u && c.username.toLowerCase() === u.toLowerCase() ? withGeneral(c) : null; };
-  const goal = (id) => (data.goals && Object.hasOwn(data.goals, id) ? data.goals[id] : null);
+  const goal = (id) => (data.goals && Object.prototype.hasOwnProperty.call(data.goals, id) ? data.goals[id] : null);
   const fromCrm = crm.map((s) => { const id = 'crm:' + s.id; const lichess = data.lichess[id] || s.lichess; return { id, name: s.name, lichess, source: 'crm', cache: cacheFor(id, lichess), goal: goal(id) }; });
   const manual = data.manual.map((m) => ({ ...m, source: 'manual', cache: cacheFor(m.id, m.lichess), goal: goal(m.id) }));
   return [...fromCrm, ...manual];

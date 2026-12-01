@@ -13,7 +13,7 @@ export function createStore({ storage, dir, name, logic: L, now = () => new Date
   const backups = `${dir}/backups`;
   const today = () => L.todayISO(now());
   const stamp = () => { const d = now(); return `${today()}-${[d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join('')}`; };
-  const ctx = () => ({ today: today(), newId: () => crypto.randomUUID(), ...extra });
+  const ctx = () => ({ today: today(), newId: () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10)), ...extra });
   const toText = (obj) => JSON.stringify(obj, null, 1);
   let data = null;
   let warning = '';
