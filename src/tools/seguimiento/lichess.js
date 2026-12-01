@@ -1,5 +1,6 @@
 // Seguimiento: datos de Lichess. Funciones puras (interfaz, informes y adaptador) y fetchLichess. Sin datos en logs.
 // Portado de Cue/src/tools/seguimiento/lichess.js (UMD → módulo ES); la lógica no cambia.
+import { timeoutSignal } from '../../shared/abort.js';
 // Modalidades que se siguen, en el orden de la interfaz. Las claves son las de Lichess (rating-history y perfs),
 // salvo 'general': modalidad virtual que calcula withGeneral (media de las de GENERAL_OF; problemas no, otra escala).
 const PERFS = [['general', 'General'], ['bullet', 'Bala'], ['blitz', 'Blitz'], ['rapid', 'Rápidas'], ['classical', 'Clásicas'], ['puzzle', 'Problemas']];
@@ -174,7 +175,7 @@ async function fetchLichess(username, { fetch = (...a) => globalThis.fetch(...a)
   async function get(url, empty404) {
     for (let attempt = 0; ; attempt++) {
       let r;
-      try { r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(15000) }); } catch { throw new Error(NO_NET); }
+      try { r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: timeoutSignal(15000) }); } catch { throw new Error(NO_NET); }
       if (r.status === 429) {
         if (attempt) throw new Error('Lichess ha recibido demasiadas peticiones. Espera un minuto y vuelve a intentarlo.');
         const s = Number(r.headers.get('retry-after'));

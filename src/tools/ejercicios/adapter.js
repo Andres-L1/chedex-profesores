@@ -7,6 +7,7 @@ import * as H from './history.js';
 import * as docs from './documents.js';
 import { readCrmStudents } from '../../shared/crm-students.js';
 import { htmlToPdf as platformPdf } from '../../platform/pdf.js';
+import { anySignal, timeoutSignal } from '../../shared/abort.js';
 
 export const BASE = 'https://github.com/Andres-L1/chedex-puzzles/releases/latest/download/';
 const HEADERS = { 'User-Agent': 'chedex.app (Profesores)' };
@@ -48,7 +49,7 @@ export function createEjerciciosApi({ storage, fetch = globalThis.fetch, now = (
     return res;
   }
   async function fetchManifest(signal) {
-    const res = await get(BASE + 'manifest-v1.json', AbortSignal.any([signal, AbortSignal.timeout(15000)]));
+    const res = await get(BASE + 'manifest-v1.json', anySignal([signal, timeoutSignal(15000)]));
     let json;
     try { json = await res.json(); } catch { throw new Error('El manifiesto de la base de problemas no es válido.'); }
     return L.parseManifest(json);
@@ -69,7 +70,7 @@ export function createEjerciciosApi({ storage, fetch = globalThis.fetch, now = (
       const manifest = await fetchManifest(ctrl.signal);
       S.remote = manifest; S.remoteError = '';
       S.downloading.total = manifest.bytes;
-      const res = await get(BASE + 'puzzles-v1.ndjson.gz', AbortSignal.any([ctrl.signal, AbortSignal.timeout(30 * 60e3)]));
+      const res = await get(BASE + 'puzzles-v1.ndjson.gz', anySignal([ctrl.signal, timeoutSignal(30 * 60e3)]));
       const buf = new Uint8Array(manifest.bytes); // un solo búfer del tamaño anunciado: sin copias de trozos
       let last = 0;
       try {
