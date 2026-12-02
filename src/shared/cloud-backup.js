@@ -16,6 +16,9 @@ const MAX_SIZE = 10485760;
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const PARTS = [['crm', 'CRM'], ['torneos', 'Torneos'], ['seguimiento', 'Seguimiento']];
 
+export const DEVICE = { android: 'móvil', pc: 'PC' };
+export const describeBackup = (m) => `${new Date(m.createdAt).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' })} (${DEVICE[m.device] || m.device})`;
+
 const fail = (message, code) => Object.assign(new Error(message), code ? { code } : {});
 
 // storage: src/platform/storage.js. fetch y now se inyectan en las pruebas; iter solo para que las pruebas vayan rápidas.
@@ -79,11 +82,18 @@ export function createCloudBackup({ storage, fetch = (...a) => globalThis.fetch(
         parse[id](tools[id]);
       } catch (e) { throw fail(`La parte de ${label} no es válida (${e.message}). No se ha cambiado nada.`, 'BAD_PART'); }
     }
-    // Cada importación guarda antes su copia local previa.
+    // Cada importación guarda antes su copia local previa. Si una falla, se reimportan las ya aplicadas.
     const s = stores();
+    const prev = {};
+    for (const [id] of PARTS) prev[id] = (await s[id].exportBackup()).text;
+    const done = [];
     for (const [id, label] of PARTS) {
-      try { await s[id].importBackup(tools[id]); } catch (e) {
-        throw fail(`No se pudo restaurar ${label}: ${e.message}`, 'APPLY_FAILED');
+      try { await s[id].importBackup(tools[id]); done.push(id); } catch (e) {
+        let back = true;
+        for (const j of done) try { await s[j].importBackup(prev[j]); } catch { back = false; }
+        throw fail(`No se pudo restaurar ${label}: ${e.message} ` + (back
+          ? 'Las herramientas se han vuelto a dejar como estaban.'
+          : 'No se pudieron dejar todas como estaban; recupéralas desde sus copias automáticas (previa-…).'), 'APPLY_FAILED');
       }
     }
   }
@@ -95,10 +105,12 @@ export function createCloudBackup({ storage, fetch = (...a) => globalThis.fetch(
     if (String(password || '').length < MIN_PASSWORD) throw fail(`La contraseña de copia debe tener al menos ${MIN_PASSWORD} caracteres.`);
     const current = await download();
     if (!current && repeat !== password) throw fail('Las dos contraseñas no coinciden.', 'MISMATCH');
+    // Sustituir la copia de la nube siempre se confirma (p. ej. un móvil vacío que pulsa Subir en vez de Descargar).
     if (current && !replace) {
       try { await open(current.envelope, password); } catch {
         throw fail('Esta contraseña no abre tu copia actual. ¿Sustituirla de todos modos?', 'OTHER_PASSWORD');
       }
+      throw fail(`Esto sustituirá la copia de la nube del ${describeBackup(current)}. ¿Continuar?`, 'REPLACE');
     }
     const envelope = await seal(await collect(), password, iter ? { iter } : undefined);
     if (new TextEncoder().encode(envelope).length > MAX_SIZE) throw fail('La copia supera los 10 MB y no se puede subir.');

@@ -2,7 +2,7 @@
 import { App } from '@capacitor/app';
 import { setupApp } from '../shared/nav.js';
 import { capacitorStorage } from '../platform/storage.js';
-import { createCloudBackup } from '../shared/cloud-backup.js';
+import { createCloudBackup, describeBackup } from '../shared/cloud-backup.js';
 
 export const TOOLS = [
   {
@@ -68,9 +68,7 @@ function showVersion() {
 }
 
 // Perfil: copia en la nube (src/shared/cloud-backup.js). La contraseña solo vive en el campo y se borra tras cada acción.
-const DEVICE = { android: 'un móvil', pc: 'un PC' };
-const when = (ms) => new Date(ms).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
-const describe = (m) => `${when(m.createdAt)}, desde ${DEVICE[m.device] || m.device}`;
+const describe = describeBackup;
 
 function setupCloud() {
   const $ = (id) => document.getElementById(id);
@@ -111,7 +109,8 @@ function setupCloud() {
     let res;
     try { res = await cloud.upload(password, opts); } catch (e) {
       if (e.code === 'MISMATCH') $('cloudRepeatRow').hidden = false;
-      if (e.code !== 'OTHER_PASSWORD' || !confirm(e.message)) throw e;
+      if (!['OTHER_PASSWORD', 'REPLACE'].includes(e.code)) throw e;
+      if (!confirm(e.message)) { say('Subida cancelada. La copia de la nube no ha cambiado.'); return; }
       res = await cloud.upload(password, { ...opts, replace: true });
     }
     clearPass();

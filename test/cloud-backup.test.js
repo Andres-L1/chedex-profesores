@@ -105,7 +105,10 @@ test('subir: primera vez pide repetir, y sobre una copia con otra contraseña pi
   assert.equal(srv.slot, null);
   await c.upload(PASS, { repeat: PASS });
   const first = srv.slot.envelope;
-  await c.upload(PASS); // misma contraseña: ya no hace falta repetir
+  // misma contraseña: ya no hace falta repetir, pero sustituir la copia siempre se confirma
+  await assert.rejects(c.upload(PASS), (e) => e.code === 'REPLACE' && /^Esto sustituirá la copia de la nube del .+ \(móvil\)\. ¿Continuar\?$/.test(e.message));
+  assert.equal(srv.slot.envelope, first, 'no se sustituye sin confirmar');
+  await c.upload(PASS, { replace: true });
   assert.notEqual(srv.slot.envelope, first);
   const second = srv.slot.envelope;
   await assert.rejects(c.upload('otra-contraseña-x'), (e) => e.code === 'OTHER_PASSWORD' && e.message === 'Esta contraseña no abre tu copia actual. ¿Sustituirla de todos modos?');
@@ -133,4 +136,22 @@ test('sin conexión: error claro', async () => {
   const { storage } = await seeded();
   const c = createCloudBackup({ storage, fetch: async () => { throw new TypeError('Failed to fetch'); }, now });
   await assert.rejects(c.info(), (e) => e.code === 'NETWORK' && /conexión/.test(e.message));
+});
+
+test('apply: si falla la escritura de una herramienta posterior, vuelve al estado inicial', async () => {
+  for (const failing of ['torneos', 'seguimiento']) {
+    const { storage: base, files } = await seeded();
+    const plain = JSON.parse(await client(base, fakeServer()).collect());
+    plain.tools.crm = plain.tools.crm.replace('Nuño Ávila', 'Otro');
+    plain.tools.torneos = plain.tools.torneos.replace('Abierto', 'Cerrado');
+    const before = toolFiles(files);
+    let broken = true;
+    // Falla solo la escritura del archivo principal de esa herramienta, como un disco lleno.
+    const storage = { ...base, write: async (p, t) => { if (broken && p === `${failing}/${failing}.json`) throw new Error('sin espacio'); return base.write(p, t); } };
+    await assert.rejects(client(storage, fakeServer()).apply(JSON.stringify(plain)),
+      (e) => e.code === 'APPLY_FAILED' && /se han vuelto a dejar como estaban/.test(e.message), failing);
+    broken = false;
+    const after = toolFiles(files);
+    for (const k of Object.keys(before)) assert.deepEqual(JSON.parse(after[k]), JSON.parse(before[k]), `${failing}: ${k}`);
+  }
 });
