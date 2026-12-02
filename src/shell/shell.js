@@ -1,8 +1,9 @@
-// Chedex Profesores · shell: listado de las herramientas (datos de manifest.js de cada una en Cue) y paso a su página.
+// Chedex Profesores · shell: menú inferior con «Herramientas» (tarjetas, datos de manifest.js de cada una en Cue)
+// y «Perfil» (versión, código vinculado y copia en la nube).
 import { App } from '@capacitor/app';
 import { setupApp } from '../shared/nav.js';
 import { capacitorStorage } from '../platform/storage.js';
-import { createCloudBackup, describeBackup } from '../shared/cloud-backup.js';
+import { createCloudBackup, describeBackup, TOKEN_FILE } from '../shared/cloud-backup.js';
 
 export const TOOLS = [
   {
@@ -55,52 +56,95 @@ function card(t) {
   return a;
 }
 
+// Pestañas del menú inferior: 'tools' | 'profile'.
+export function selectTab(doc, id) {
+  doc.getElementById('tabTools').hidden = id !== 'tools';
+  doc.getElementById('tabProfile').hidden = id !== 'profile';
+  for (const b of doc.querySelectorAll('.mnav-tab')) {
+    if (b.dataset.tab === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  }
+  doc.querySelector('.shell').scrollTop = 0;
+}
+// «Atrás» de Android: en Perfil vuelve a Herramientas (true); en Herramientas no hace nada y setupApp cierra la app.
+export function backFromProfile(doc) {
+  if (doc.getElementById('tabProfile').hidden) return false;
+  selectTab(doc, 'tools');
+  return true;
+}
+export function setupTabs(doc) {
+  for (const b of doc.querySelectorAll('.mnav-tab')) b.addEventListener('click', () => selectTab(doc, b.dataset.tab));
+}
+
 if (typeof document !== 'undefined' && document.getElementById('tools')) {
   document.getElementById('tools').replaceChildren(...TOOLS.map(card));
-  setupApp(); // en el shell, «atrás» con todo cerrado cierra la app
-  showVersion();
-  setupCloud();
+  setupTabs(document);
+  setupApp(undefined, () => backFromProfile(document)); // en Herramientas, «atrás» con todo cerrado cierra la app
+  // Perfil: versión instalada (las actualizaciones llegan por Google Play) y la misma versión en el paquete de la copia.
+  App.getInfo().then((i) => { document.getElementById('ver').textContent = 'v' + i.version; return i.version; }, () => '0')
+    .then((app) => setupProfile(document, { cloud: createCloudBackup({ storage: capacitorStorage, app }), storage: capacitorStorage }));
 }
 
-// Perfil: versión instalada. Las actualizaciones llegan por Google Play.
-function showVersion() {
-  App.getInfo().then((i) => { document.getElementById('ver').textContent = 'v' + i.version; }).catch(() => {});
-}
-
-// Perfil: copia en la nube (src/shared/cloud-backup.js). La contraseña solo vive en el campo y se borra tras cada acción.
+// Perfil: código vinculado y copia en la nube (src/shared/cloud-backup.js). El código es el mismo para las dos cosas.
+// La contraseña solo vive en el campo y se borra tras cada acción. Devuelve una promesa que se cumple al leer el código.
 const describe = describeBackup;
-
-function setupCloud() {
-  const $ = (id) => document.getElementById(id);
-  let cloud = createCloudBackup({ storage: capacitorStorage });
-  App.getInfo().then((i) => { cloud = createCloudBackup({ storage: capacitorStorage, app: i.version }); }).catch(() => {});
-  const buttons = ['cloudSaveToken', 'cloudUp', 'cloudDown', 'cloudReplace', 'cloudDelete'].map($);
+export function setupProfile(doc, { cloud, storage, confirm = (m) => globalThis.confirm(m) }) {
+  const $ = (id) => doc.getElementById(id);
+  const cloudButtons = ['cloudUp', 'cloudDown', 'cloudReplace', 'cloudDelete'].map($);
+  let linked = false;
   let remote = null; // copia descargada a la espera de confirmar
   const say = (text, err = false) => { $('cloudMsg').textContent = text; $('cloudMsg').classList.toggle('err', err); };
+  const sayLink = (text, err = false) => { $('pMsg').textContent = text; $('pMsg').classList.toggle('err', err); };
   const showConfirm = (on) => { $('cloudConfirm').hidden = !on; if (!on) remote = null; };
   const clearPass = () => { $('cloudPass').value = ''; $('cloudRepeat').value = ''; };
   const showMeta = (m) => {
     $('cloudLast').textContent = m ? `Última copia: ${describe(m)}.` : 'Última copia: todavía no hay ninguna en la nube.';
     $('cloudRepeatRow').hidden = Boolean(m); // la contraseña se pide dos veces solo la primera vez
   };
+  const gate = (busy = false) => {
+    cloudButtons.forEach((b) => { b.disabled = busy || !linked; });
+    $('pLink').disabled = busy;
+    $('pUnlink').disabled = busy;
+    $('cloudGate').hidden = linked;
+  };
+  const showLink = (token) => {
+    linked = Boolean(token);
+    $('pLinked').hidden = !linked;
+    $('pForm').hidden = linked;
+    $('pHint').textContent = linked ? '••••' + token.slice(-4) : '';
+    if (!linked) { showConfirm(false); $('cloudLast').textContent = 'Última copia: —'; }
+    gate();
+  };
   // Ejecuta una acción con los botones bloqueados; los errores se muestran tal cual (ya vienen en español).
-  const run = async (busy, fn) => {
-    buttons.forEach((b) => { b.disabled = true; });
-    say(busy);
+  const run = async (busy, fn, out = say) => {
+    gate(true);
+    out(busy);
     try { await fn(); } catch (e) {
-      say(e.message || 'Algo ha fallado.', true);
-      if (e.code === 'BAD_TOKEN' || e.code === 'NO_TOKEN') { $('cloudToken').placeholder = 'Pega aquí un código nuevo'; $('cloudToken').focus(); }
-    } finally { buttons.forEach((b) => { b.disabled = false; }); }
+      out(e.message || 'Algo ha fallado.', true);
+      if (e.code === 'BAD_TOKEN') sayLink('Este código ya no vale. Desvincúlalo y vincula uno nuevo de chedex.app/copia.', true);
+    } finally { gate(); }
   };
   const refresh = () => run('Consultando la copia de la nube…', async () => { showMeta(await cloud.info()); say(''); });
 
-  $('cloudSaveToken').addEventListener('click', () => run('Guardando el código…', async () => {
-    await cloud.setToken($('cloudToken').value);
-    $('cloudToken').value = '';
-    $('cloudToken').placeholder = 'Código guardado · pega otro para cambiarlo';
-    showMeta(await cloud.info());
-    say('Código guardado.');
-  }));
+  $('pForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    return run('Vinculando…', async () => {
+      await cloud.setToken($('pCode').value);
+      $('pCode').value = '';
+      showLink(await cloud.getToken());
+      sayLink('Código vinculado.');
+      await refresh();
+    }, sayLink);
+  });
+
+  $('pUnlink').addEventListener('click', () => {
+    if (!confirm('¿Desvincular el código? Solo se borra de este móvil; tus datos y tu copia de la nube no cambian.')) return;
+    return run('Desvinculando…', async () => {
+      await storage.remove(TOKEN_FILE);
+      showLink('');
+      say('');
+      sayLink('Código desvinculado.');
+    }, sayLink);
+  });
 
   $('cloudUp').addEventListener('click', () => run('Cifrando y subiendo la copia…', async () => {
     showConfirm(false);
@@ -140,12 +184,9 @@ function setupCloud() {
 
   $('cloudDelete').addEventListener('click', () => {
     if (!confirm('¿Borrar la copia de la nube (la actual y la anterior)? No se puede deshacer. Los datos de este móvil no cambian.')) return;
-    run('Borrando la copia de la nube…', async () => { await cloud.removeRemote(); showConfirm(false); showMeta(null); say('Copia de la nube borrada.'); });
+    return run('Borrando la copia de la nube…', async () => { await cloud.removeRemote(); showConfirm(false); showMeta(null); say('Copia de la nube borrada.'); });
   });
 
-  cloud.getToken().then((t) => {
-    if (!t) return;
-    $('cloudToken').placeholder = 'Código guardado · pega otro para cambiarlo';
-    refresh();
-  }).catch(() => {});
+  showLink('');
+  return cloud.getToken().then((t) => { showLink(t); if (t) return refresh(); }, () => {});
 }

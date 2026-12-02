@@ -41,32 +41,39 @@ h1 { margin: 0 4px 6px; font-weight: 800; font-size: 34px; line-height: 1.02; le
 .tool small { font-size: 13.5px; font-weight: 700; color: #d8d7d1; line-height: 1.35; }
 .tool .desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
 .tool .go { flex: none; color: var(--orange); font-size: 18px; line-height: 44px; }
-.foot { margin-top: auto; padding: 14px 4px 0; font: 500 10.5px var(--mono); letter-spacing: .08em; color: #5d6068; }
 
-.about { margin-top: 8px; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; gap: 10px; }
-.about h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
-.about h2 span { color: var(--muted); font: 500 13px var(--mono); }
-.upd-msg { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
-.about a { color: #ee7b30; font-weight: 700; }
+/* Menú inferior: .mnav de mobile.css; el contenido deja sitio a la barra y a la zona segura inferior. */
+.shell { padding-bottom: 16px; }
+body.with-mnav { box-sizing: border-box; }
+.tab { display: flex; flex-direction: column; gap: 14px; }
+.tab[hidden] { display: none; }
 
-/* Copia en la nube (Perfil). Campos como tool.css, que el shell no carga. */
-.cloud .fld { font-size: 12.5px; color: var(--muted); font-weight: 700; margin-bottom: -4px; }
-.cloud input {
-  width: 100%; box-sizing: border-box; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 11px;
-  font: 500 14.5px var(--font); padding: 9px 11px; outline: none;
-}
-.cloud input:focus { border-color: var(--orange); box-shadow: var(--halo); }
-.cloud #cloudToken { font: 500 13px var(--mono); }
-.cloud .row { display: flex; gap: 8px; align-items: stretch; }
-.cloud .stack { display: flex; flex-direction: column; gap: 10px; }
-.cloud .stack[hidden], .cloud .confirm[hidden] { display: none; }
-.cloud .btn { justify-content: center; padding: 12px 18px; font-size: 15px; }
-.cloud .btn.small { flex: none; padding: 0 16px; }
-.cloud .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); box-shadow: none; }
-.cloud .btn:disabled { opacity: .5; }
+/* Perfil: mismo lenguaje que #profile del Launcher (Cue/src/launcher). */
+.profile { gap: 26px; }
+.copy { display: flex; flex-direction: column; gap: 12px; }
+.copy[hidden] { display: none; }
+.profile h1 span { color: var(--muted); font: 500 14px var(--mono); letter-spacing: 0; }
+.desc { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.gate-label { font: 500 10.5px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.gate-input { width: 100%; box-sizing: border-box; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 500 14px var(--mono); }
+.gate-input:focus { outline: none; border-color: var(--orange); box-shadow: var(--halo); }
+.gate-link { cursor: pointer; background: none; border: 0; color: var(--orange); font: 600 13.5px var(--font); text-decoration: underline; padding: 10px 0; min-height: 44px; align-self: flex-start; }
+.gate-link.danger { color: #ff8a7a; }
+.gate-link:disabled { opacity: .45; }
+.code-hint { margin: 0; font: 500 16px var(--mono); letter-spacing: .12em; color: var(--text); }
+.cta { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.btn { justify-content: center; padding: 12px 20px; font-size: 15px; }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); box-shadow: none; }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.msg:empty { display: none; }
+.msg.err { color: #ff8a7a; }
+.cloud { padding-top: 22px; border-top: 1px solid var(--line); }
+.cloud-last { color: var(--text); }
+.gate-note { color: var(--orange); font-weight: 700; }
+.gate-note[hidden] { display: none; }
+.cloud .warn { margin: 0; padding: 10px 12px; border-left: 3px solid var(--orange); background: var(--panel); border-radius: 8px; font-size: 13px; line-height: 1.5; color: #d8d7d1; }
 .cloud .actions, .cloud .confirm { display: flex; flex-direction: column; gap: 12px; }
-.cloud .warn { margin: 0; padding: 10px 12px; border-radius: 11px; border: 1px solid rgba(245,197,66,.35); background: rgba(245,197,66,.07); font-size: 13px; line-height: 1.5; color: #e9dcae; }
 .cloud .confirm { padding: 12px; border-radius: 12px; border: 1px solid rgba(238,123,48,.5); background: var(--panel-2); }
-.cloud #cloudMsg:empty { display: none; }
-.cloud #cloudMsg.err { color: #ff8a7a; }
-.cloud .linkish { align-self: flex-start; min-height: 44px; padding: 0; background: none; border: 0; color: #ff8a7a; font: 700 13.5px var(--font); text-decoration: underline; cursor: pointer; }
+.cloud .confirm[hidden] { display: none; }
+.foot { display: flex; flex-direction: column; gap: 6px; padding: 18px 0 4px; border-top: 1px solid var(--line); font: 500 10.5px var(--mono); letter-spacing: .08em; color: #5d6068; }
+.foot a { color: var(--orange); font: 700 13.5px var(--font); letter-spacing: 0; }
