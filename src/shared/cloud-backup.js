@@ -61,7 +61,21 @@ export function createCloudBackup({ storage, fetch = (...a) => globalThis.fetch(
   const removeRemote = () => call('DELETE', '/api/backup');
 
   // ---------- Paquete ----------
+  // Lee y valida cada archivo de herramienta sin mover nada: exportBackup apartaría un archivo dañado y subiría vacío.
+  async function checkLocal() {
+    const today = crmLogic.todayISO(now());
+    const parse = { crm: (t) => crmLogic.parseBackup(t, today), torneos: (t) => torneosLogic.parseBackup(t, today), seguimiento: parseSeguimiento };
+    for (const [id, label] of PARTS) {
+      const txt = await storage.read(`${id}/${id}.json`);
+      if (txt === null) continue; // sin archivo: herramienta vacía
+      try { parse[id](txt); } catch {
+        throw fail(`Los datos de ${label} de este móvil están dañados. Abre ${label} para revisarlos antes de subir; no se ha subido nada.`, 'LOCAL_DAMAGED');
+      }
+    }
+  }
+
   async function collect() {
+    await checkLocal();
     const s = stores();
     const tools = {};
     for (const [id] of PARTS) tools[id] = (await s[id].exportBackup()).text;
@@ -103,6 +117,7 @@ export function createCloudBackup({ storage, fetch = (...a) => globalThis.fetch(
   // replace: el usuario ya confirmó sustituir una copia que esta contraseña no abre.
   async function upload(password, { repeat, replace = false } = {}) {
     if (String(password || '').length < MIN_PASSWORD) throw fail(`La contraseña de copia debe tener al menos ${MIN_PASSWORD} caracteres.`);
+    await checkLocal(); // antes de cualquier petición
     const current = await download();
     if (!current && repeat !== password) throw fail('Las dos contraseñas no coinciden.', 'MISMATCH');
     // Sustituir la copia de la nube siempre se confirma (p. ej. un móvil vacío que pulsa Subir en vez de Descargar).

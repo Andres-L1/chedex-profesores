@@ -155,3 +155,25 @@ test('apply: si falla la escritura de una herramienta posterior, vuelve al estad
     for (const k of Object.keys(before)) assert.deepEqual(JSON.parse(after[k]), JSON.parse(before[k]), `${failing}: ${k}`);
   }
 });
+
+test('subir con un archivo local dañado: se rechaza sin red, sin apartarlo y sin PUT', async () => {
+  for (const [file, label] of [['seguimiento/seguimiento.json', 'Seguimiento'], ['crm/crm.json', 'CRM']]) {
+    const { storage, files } = await seeded();
+    files.set(file, '{ dañado');
+    const before = new Map(files);
+    const srv = fakeServer();
+    const c = client(storage, srv);
+    for (let i = 0; i < 2; i++) {
+      await assert.rejects(c.upload(PASS, { repeat: PASS }), (e) => e.code === 'LOCAL_DAMAGED'
+        && e.message === `Los datos de ${label} de este móvil están dañados. Abre ${label} para revisarlos antes de subir; no se ha subido nada.`);
+    }
+    assert.deepEqual(files, before, 'el archivo sigue intacto y no se aparta');
+    assert.deepEqual(srv.log, [], 'ninguna petición');
+  }
+  // archivo inexistente = herramienta vacía: se sube
+  const storage = memoryStorage();
+  await storage.write(TOKEN_FILE, TOKEN);
+  const srv = fakeServer();
+  await client(storage, srv).upload(PASS, { repeat: PASS });
+  assert.ok(srv.slot);
+});
