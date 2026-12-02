@@ -1,6 +1,6 @@
 {
   "name": "chedex-profesores",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "private": true,
   "type": "module",
   "description": "Chedex Profesores para Android: herramientas de Chedex para profesores",
@@ -8,6 +8,7 @@
     "build:web": "node scripts/build-web.mjs",
     "android:debug": "npm run build:web && npx cap sync android && cd android && .\\gradlew.bat assembleDebug",
     "android:release": "npm run build:web && npx cap sync android && cd android && .\\gradlew.bat assembleRelease && cd .. && node -e \"require('fs').copyFileSync('android/app/build/outputs/apk/release/app-release.apk', 'Chedex-Profesores-Android.apk')\"",
+    "android:aab": "npm run build:web && npx cap sync android && cd android && .\\gradlew.bat bundleRelease && cd .. && node -e \"require('fs').copyFileSync('android/app/build/outputs/bundle/release/app-release.aab', 'Chedex-Profesores-Android.aab')\"",
     "test": "node --test \"test/**/*.test.js\""
   },
   "dependencies": {

@@ -19,8 +19,8 @@ android {
         applicationId "app.chedex.profesores"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 6
-        versionName "1.0.5"
+        versionCode 7
+        versionName "1.0.6"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -47,9 +47,9 @@ android {
     }
 }
 
-// Sin claves no hay APK de release (nunca uno sin firmar o con la clave de depuración).
+// Sin claves no hay APK ni AAB de release (nunca uno sin firmar o con la clave de depuración).
 gradle.taskGraph.whenReady { graph ->
-    if (!keyProps.storeFile && graph.allTasks.any { it.project == project && it.name.toLowerCase().contains('release') && it.name.startsWith('assemble') }) {
+    if (!keyProps.storeFile && graph.allTasks.any { it.project == project && it.name.toLowerCase().contains('release') && (it.name.startsWith('assemble') || it.name.startsWith('bundle')) }) {
         throw new GradleException("Falta la firma de release: no se encuentra ${keyPropsFile} (ver docs/publicar.md).")
     }
 }

@@ -29,6 +29,7 @@ $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
   Resultado: `android/app/build/outputs/apk/debug/app-debug.apk`.
 - `npm run android:release` — igual con `assembleRelease`, firmado con la clave de `~/.chedex-keys/` (fuera del repo).
   Resultado: `Chedex-Profesores-Android.apk` en la raíz. Ver `docs/publicar.md` y `docs/pruebas-manuales.md`.
+- `npm run android:aab` — igual con `bundleRelease` (Google Play). Resultado: `Chedex-Profesores-Android.aab` en la raíz.
 
 ## Probar en el emulador
 

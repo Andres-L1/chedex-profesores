@@ -47,5 +47,4 @@ h1 { margin: 0 4px 6px; font-weight: 800; font-size: 34px; line-height: 1.02; le
 .about h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
 .about h2 span { color: var(--muted); font: 500 13px var(--mono); }
 .upd-msg { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
-.upd-btn { align-self: flex-start; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; cursor: pointer; background: #f1eee8; color: #1a1a1a; font: 700 14px var(--font); }
-.upd-btn:disabled { opacity: .6; }
+.about a { color: #ee7b30; font-weight: 700; }

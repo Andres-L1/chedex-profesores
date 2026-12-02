@@ -9,7 +9,7 @@ Nada de esto se hace sin que lo pida el responsable del proyecto. Publicar deja 
   - `keystore.properties`: `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. Las contraseñas solo están ahí; no se copian a ningún otro sitio.
   - `chedex-profesores-certificado-publico.pem`: certificado público (para Google Play Console, si algún día se usa).
 - Huella SHA-256 del certificado: `6D:FB:34:62:5B:B3:4F:5A:16:A3:31:0A:13:2E:A2:6B:43:9E:ED:28:94:F9:EC:87:2F:D0:4C:46:AC:0D:C1:E3`.
-- `android/app/build.gradle` lee `~/.chedex-keys/keystore.properties` (u otra ruta en la variable de entorno `CHEDEX_KEYSTORE_PROPERTIES`). Lee el archivo tal cual, así que las rutas de Windows con `\` funcionan. Si falta, `assembleRelease` se detiene con «Falta la firma de release». No hay APK sin firmar ni firmado con la clave de depuración.
+- `android/app/build.gradle` lee `~/.chedex-keys/keystore.properties` (u otra ruta en la variable de entorno `CHEDEX_KEYSTORE_PROPERTIES`). Lee el archivo tal cual, así que las rutas de Windows con `\` funcionan. Si falta, `assembleRelease` y `bundleRelease` se detienen con «Falta la firma de release». No hay APK ni AAB sin firmar ni firmado con la clave de depuración.
 - **Guarda una copia del keystore y de `keystore.properties`** fuera de este equipo, por ejemplo en un USB cifrado o en un gestor de contraseñas. Si se pierden, el siguiente APK no se podrá instalar encima del anterior: cada profesor tendría que desinstalar la app, y perdería sus datos.
 - Nunca subas `*.keystore`, `*.jks` ni `keystore.properties` a un repositorio (`.gitignore` ya excluye `*.keystore`, `*.jks` y `*.apk`).
 
@@ -29,6 +29,20 @@ npm run android:release
 - `apksigner` debe decir `Verifies` y `CN=Chedex Profesores, O=Chedex, C=ES` con la huella de arriba.
 - `npx cap sync` cambia los finales de línea de `android/app/capacitor.build.gradle` y `android/capacitor.settings.gradle`. No hay que subir esos cambios: `git checkout -- android/app/capacitor.build.gradle android/capacitor.settings.gradle`.
 - Antes de publicar, repasa `docs/pruebas-manuales.md` con el APK de release.
+
+## Compilar el AAB para Google Play
+
+```powershell
+npm test
+npm run android:aab
+git checkout -- android/app/capacitor.build.gradle android/capacitor.settings.gradle
+& "$env:JAVA_HOME\bin\keytool.exe" -printcert -jarfile Chedex-Profesores-Android.aab
+```
+
+- `npm run android:aab` = `build:web` + `npx cap sync android` + `gradlew bundleRelease`, firmado con la misma clave, y copia el resultado a `Chedex-Profesores-Android.aab` en la raíz (`.gitignore` excluye `*.aab`).
+- `keytool` debe mostrar la huella SHA-256 de arriba. En Play Console esa clave queda como clave de subida.
+- La versión de Play no se autoactualiza: no hay botón «Buscar actualizaciones»; las actualizaciones llegan por Google Play.
+- Textos de la ficha, respuestas de formularios y gráficos: `docs/play/`.
 
 ## Versiones
 
