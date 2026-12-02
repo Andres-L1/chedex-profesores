@@ -2,7 +2,8 @@
 // (src/platform/storage.js). Portado de Cue/src/tools/seguimiento/store.js: mismo formato y mismas reglas, asíncrono.
 // { version: 1, manual: [{ id, name, lichess }], lichess: { 'crm:<id>': usuario }, cache: { <id>: { username, fetchedAt, history, user } },
 //   goals: { <id>: { perf, target, by, start, setAt } } } (goals es opcional: archivos anteriores → {})
-// Diferencias con Cue: los campos desconocidos de primer nivel se conservan (regla de la app); sin copias, como en Cue.
+// Los campos desconocidos de primer nivel se conservan. Copias: exportBackup/importBackup en texto (sin cache), con una
+// copia previa-<fecha>.json en seguimiento/backups/ antes de sustituir (máx. 7, como CRM). Mismo formato que Cue.
 // Los cambios van en cola, uno tras otro, y la memoria solo cambia cuando el disco ya lo tiene.
 // Puede contener nombres de menores y no va cifrado. Nunca registra datos en logs.
 import { validUser, cleanUser, PERFS, todayISO, withGeneral } from './lichess.js';
@@ -10,6 +11,8 @@ import { readCrmStudents } from '../../shared/crm-students.js';
 
 export const DIR = 'seguimiento';
 export const FILE = `${DIR}/seguimiento.json`;
+const BACKUPS = `${DIR}/backups`;
+const KEEP = 7;
 const KNOWN = ['version', 'manual', 'lichess', 'cache', 'goals'];
 
 const empty = () => ({ version: 1, manual: [], lichess: {}, cache: {}, goals: {} });
@@ -39,6 +42,13 @@ function sanitize(d) {
   };
 }
 
+// Texto de una copia → datos válidos (sin efectos). Lanza con un motivo claro si no es una copia de Seguimiento.
+export function parseBackup(text) {
+  let raw;
+  try { raw = JSON.parse(String(text).replace(/^\uFEFF/, '')); } catch { throw new Error('El archivo no es una copia válida (JSON dañado).'); }
+  try { return sanitize(raw); } catch { throw new Error('No es una copia de Seguimiento válida (formato desconocido).'); }
+}
+
 // Alumnos activos del CRM con id (solo lectura): { id, name, lichess }. Sin CRM, dañado o vacío → [] (siguen los manuales).
 export const crmStudents = (storage) => readCrmStudents(storage).then((l) => l.filter((s) => s.id).map(({ id, name, lichess }) => ({ id, name, lichess })), () => []);
 
@@ -57,6 +67,7 @@ export function createStore({ storage, now = () => new Date(), newId = () => cry
   let warning = '';
   let queue = Promise.resolve();
   const serial = (fn) => { const p = queue.then(fn); queue = p.catch(() => {}); return p; };
+  const stamp = () => { const d = now(); return `${todayISO(d)}-${[d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join('')}`; };
 
   async function load() {
     warning = '';
@@ -66,9 +77,7 @@ export function createStore({ storage, now = () => new Date(), newId = () => cry
     }
     if (txt === null) return (data = empty());
     try { data = sanitize(JSON.parse(txt)); } catch {
-      const d = now();
-      const stamp = `${todayISO(d)}-${[d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join('')}`;
-      const aside = `${DIR}/seguimiento.corrupt-${stamp}.json`;
+      const aside = `${DIR}/seguimiento.corrupt-${stamp()}.json`;
       try { await storage.write(aside, txt); await storage.remove(FILE); } catch {
         throw new Error('Los datos de Seguimiento no se pueden leer y no se han podido apartar.');
       }
@@ -88,6 +97,25 @@ export function createStore({ storage, now = () => new Date(), newId = () => cry
   // fn(datos actuales) → { next, out }: valida y calcula sin tocar nada; luego guarda.
   const change = (fn) => serial(async () => { const { next, out } = fn(await ready()); if (next) await save(next); return out; });
 
+  // Sustituye todo por una copia: valida, guarda el archivo actual como previa-<fecha>.json (máx. 7) y escribe.
+  async function replaceFrom(text) {
+    const next = parseBackup(text);
+    await ready();
+    try {
+      const cur = await storage.read(FILE);
+      if (cur !== null) {
+        await storage.write(`${BACKUPS}/previa-${stamp()}.json`, cur);
+        let names = [];
+        try { names = await storage.list(BACKUPS); } catch { /* sin lista no se poda */ }
+        const old = names.filter((n) => /^previa-\d{4}-\d{2}-\d{2}-\d{6}\.json$/.test(n)).sort().reverse().slice(KEEP);
+        for (const n of old) try { await storage.remove(`${BACKUPS}/${n}`); } catch { /* se reintentará */ }
+      }
+    } catch { throw new Error('No se pudo guardar la copia del estado actual; no se ha cambiado nada.'); }
+    await save(next);
+    warning = '';
+    return data;
+  }
+
   const user = (raw, required) => {
     const u = cleanUser(raw);
     if (!u && !required) return '';
@@ -100,6 +128,12 @@ export function createStore({ storage, now = () => new Date(), newId = () => cry
     load: () => serial(load),
     get: () => data,
     warning: () => warning,
+    // Copia en texto, como CRM: { version: 1, ...datos } sin la caché de Lichess (se vuelve a pedir y es lo que más pesa).
+    exportBackup: async () => {
+      const { cache, ...rest } = await ready();
+      return { name: `chedex-seguimiento-copia-${todayISO(now())}.json`, text: JSON.stringify(rest, null, 1) };
+    },
+    importBackup: (text) => serial(() => replaceFrom(text)),
     addManual: ({ name, lichess } = {}) => change((d) => {
       const n = String(name == null ? '' : name).trim().slice(0, 80);
       if (!n) throw new Error('Falta el nombre del alumno.');

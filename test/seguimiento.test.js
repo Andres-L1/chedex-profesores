@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { memoryStorage } from '../src/platform/storage.js';
 import * as S from '../src/tools/seguimiento/lichess.js';
-import { createStore, listPeople, crmStudents as readCrmStudents, FILE } from '../src/tools/seguimiento/store.js';
+import { createStore, listPeople, crmStudents as readCrmStudents, FILE, parseBackup } from '../src/tools/seguimiento/store.js';
 import { chartSvg } from '../src/tools/seguimiento/renderer/chart.js';
 import * as docs from '../src/tools/seguimiento/documents.js';
 
@@ -362,4 +362,51 @@ test('progreso mensual', () => {
   assert.ok(rowOf('Sol').includes('<span class="up">+30</span>'), 'Último mes: mes completo (+30 de octubre; noviembre sería −130)');
   assert.ok(rowOf('Leo').includes('<td class="num">—</td>'), 'Último mes: — sin dato');
   assert.ok(rowOf('Mía').includes('sin partidas'), 'Último mes: sin partidas');
+});
+
+test('copias: exporta sin caché, ida y vuelta, rechazo sin tocar datos, copia previa (máx. 7), campos desconocidos', async () => {
+  const files = new Map();
+  const storage = memoryStorage({ files });
+  let sec = 0;
+  const now = () => new Date(2026, 11, 2, 10, 0, sec++);
+  const st = createStore({ storage, now, newId: () => 'e1' });
+  await st.load();
+  await st.addManual({ name: 'Eva', lichess: 'eva_1' });
+  await st.setLichess('crm:a', 'ana_r');
+  await st.setGoal('m:e1', { perf: 'blitz', target: 1600, by: '2026-12-31', start: 1400 });
+  await st.setCache('m:e1', cacheOf({ blitz: [P('2026-11-01', 1500)] }));
+  files.set(FILE, JSON.stringify({ ...JSON.parse(files.get(FILE)), extra: { a: 1 } }));
+  await st.load();
+
+  const { name, text } = await st.exportBackup();
+  assert.match(name, /^chedex-seguimiento-copia-2026-12-02\.json$/);
+  const out = JSON.parse(text);
+  assert.ok(!('cache' in out), 'sin caché');
+  assert.strictEqual(out.version, 1);
+  assert.deepStrictEqual(out.extra, { a: 1 }, 'exporta los campos desconocidos');
+  assert.strictEqual(text, JSON.stringify(out, null, 1), 'mismo formato que CRM');
+  assert.deepStrictEqual(parseBackup(text), { ...out, cache: {} }, 'parseBackup: sin efectos, caché vacía');
+
+  // Inválidos: lanzan y no tocan ni el archivo ni la memoria ni crean copia previa.
+  const before = files.get(FILE);
+  for (const bad of ['{roto', '[]', JSON.stringify({ version: 2, manual: [] })]) {
+    assert.throws(() => parseBackup(bad), /copia/);
+    await assert.rejects(st.importBackup(bad), /copia/);
+  }
+  assert.strictEqual(files.get(FILE), before);
+  assert.strictEqual(st.get().manual.length, 1);
+  assert.ok(![...files.keys()].some((k) => k.startsWith('seguimiento/backups/')), 'sin copia previa si no es válida');
+
+  // Ida y vuelta: se sustituye y queda una copia previa con el archivo anterior.
+  await st.clearGoal('m:e1');
+  const back = await st.importBackup('\uFEFF' + text);
+  assert.strictEqual(back.goals['m:e1'].target, 1600);
+  assert.deepStrictEqual(back.extra, { a: 1 });
+  assert.deepStrictEqual(back.cache, {}, 'la caché se vuelve a pedir');
+  const prev = [...files.keys()].filter((k) => k.startsWith('seguimiento/backups/previa-'));
+  assert.strictEqual(prev.length, 1);
+  assert.ok(!('m:e1' in JSON.parse(files.get(prev[0])).goals), 'la previa es el estado anterior');
+  assert.deepStrictEqual(JSON.parse(files.get(FILE)).goals, back.goals, 'persistido');
+  for (let i = 0; i < 8; i++) await st.importBackup(text);
+  assert.strictEqual([...files.keys()].filter((k) => k.startsWith('seguimiento/backups/previa-')).length, 7, 'máximo 7');
 });
