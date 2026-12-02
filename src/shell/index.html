@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://chedex.app">
   <meta name="theme-color" content="#0a0a0b">
   <title>Chedex Profesores</title>
   <link rel="stylesheet" href="shell.css">
@@ -21,8 +21,38 @@
     <section class="about" aria-labelledby="aboutTitle">
       <p class="eyebrow"><i></i>Perfil</p>
       <h2 id="aboutTitle">Chedex Profesores <span id="ver"></span></h2>
-      <p class="upd-msg">Tus datos se guardan solo en este móvil. Haz copias desde cada herramienta.</p>
+      <p class="upd-msg">Tus datos se guardan en este móvil. Haz copias desde cada herramienta o súbelas cifradas a la nube.</p>
       <p class="upd-msg"><a href="https://chedex.app/privacidad-app" target="_blank" rel="noopener">Política de privacidad</a></p>
+    </section>
+    <section class="about cloud" aria-labelledby="cloudTitle">
+      <p class="eyebrow"><i></i>Copia en la nube</p>
+      <h2 id="cloudTitle">Copia en la nube</h2>
+      <p class="upd-msg">Sube CRM, Torneos y Seguimiento cifrados con tu contraseña y recupéralos en otro móvil o en el PC. chedex.app no puede leerlos.</p>
+      <label class="fld" for="cloudToken">Código de copia</label>
+      <div class="row">
+        <input id="cloudToken" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega aquí el código">
+        <button id="cloudSaveToken" type="button" class="btn small">Guardar</button>
+      </div>
+      <p class="upd-msg"><a href="https://chedex.app/copia" target="_blank" rel="noopener">Conseguir código</a></p>
+      <p id="cloudLast" class="upd-msg">Última copia: —</p>
+      <label class="fld" for="cloudPass">Contraseña de copia (mínimo 10 caracteres)</label>
+      <input id="cloudPass" type="password" autocomplete="new-password">
+      <div id="cloudRepeatRow" class="stack">
+        <label class="fld" for="cloudRepeat">Repite la contraseña</label>
+        <input id="cloudRepeat" type="password" autocomplete="new-password">
+      </div>
+      <p class="warn">Si olvidas la contraseña de copia, no hay recuperación posible. Ni nosotros podremos ayudarte: es el precio de que no podamos ver nada.</p>
+      <div class="actions">
+        <button id="cloudUp" type="button" class="btn">Subir copia</button>
+        <button id="cloudDown" type="button" class="btn ghost">Descargar copia</button>
+      </div>
+      <div id="cloudConfirm" class="confirm" hidden>
+        <p id="cloudConfirmText" class="upd-msg"></p>
+        <button id="cloudReplace" type="button" class="btn">Sustituir los datos de este móvil</button>
+        <button id="cloudCancel" type="button" class="btn ghost">Cancelar</button>
+      </div>
+      <p id="cloudMsg" class="upd-msg" role="status" aria-live="polite"></p>
+      <button id="cloudDelete" type="button" class="linkish">Borrar copia de la nube</button>
     </section>
     <footer class="foot">Un proyecto de TopChess</footer>
   </main>
