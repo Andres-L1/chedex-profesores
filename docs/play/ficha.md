@@ -13,17 +13,17 @@ Chedex Profesores
 ## Descripción breve (máx. 80)
 
 ```
-CRM, seguimiento, ejercicios y torneos para profesores de ajedrez. Sin cuentas.
+CRM, seguimiento con Lichess, ejercicios y torneos para profesores de ajedrez.
 ```
 
-(79 caracteres)
+(78 caracteres)
 
 ## Descripción completa (máx. 4000)
 
 ```
 Chedex Profesores reúne en el móvil las herramientas que un profesor de ajedrez usa cada semana: la agenda y los cobros de sus alumnos, la evolución de su ELO, fichas de problemas para imprimir y la organización de torneos.
 
-Sin cuentas ni registro. Tus datos se guardan solo en este móvil: no se suben a ningún servidor de Chedex. Puedes hacer copias de seguridad en un archivo y restaurarlas cuando quieras.
+Sin cuentas ni registro en Chedex: no hace falta iniciar sesión. Tus datos se guardan solo en este móvil y no se suben a ningún servidor de Chedex. Puedes hacer copias de seguridad en un archivo y restaurarlas cuando quieras.
 
 CRM
 • Ficha de cada alumno: nivel, objetivos, usuario de Lichess y notas de progreso.

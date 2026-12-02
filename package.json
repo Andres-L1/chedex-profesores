@@ -1,6 +1,6 @@
 {
   "name": "chedex-profesores",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "private": true,
   "type": "module",
   "description": "Chedex Profesores para Android: herramientas de Chedex para profesores",

@@ -93,6 +93,6 @@ La app ya funciona sin alarmas exactas: `src/tools/crm/reminders.js` comprueba e
 3. Subir `versionCode`, `npm test`, `npm run android:aab` y volver a enviar. Comprobar en el emulador que los avisos llegan sin el permiso.
 
 ## Nota añadida tras revisar el código
-- Ejercicios consulta `manifest-v1.json` en GitHub al abrir la herramienta (sin enviar datos del usuario) para ver si hay una base de problemas nueva. La descarga completa es solo bajo petición. Declarar la conexión a github.com y no enviar datos personales.
+- Ejercicios solo se conecta a GitHub cuando el usuario pulsa «Buscar actualizaciones» o descargar la base (desde 1.0.7 no consulta al abrir). No envía datos del usuario. Declarar la conexión a github.com y no enviar datos personales.
 - Permiso WAKE_LOCK: lo añade un plugin de Capacitor (notificaciones); no requiere declaración especial.
 - Copias JSON y datos de Seguimiento no van cifrados (la política de privacidad y la app lo avisan).

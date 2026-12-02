@@ -178,6 +178,14 @@ test('comprobación al abrir: base más nueva publicada', async () => {
   assert.equal(s.remote.date, '2027-01-01');
 });
 
+test('abrir Ejercicios no usa la red: solo Buscar actualizaciones o Descargar', async () => {
+  const { api, srv } = setup();
+  await api.state();
+  assert.deepEqual(srv.calls, []);
+  assert.deepEqual(await api.check(), { ok: true });
+  assert.equal(srv.calls.length, 1);
+});
+
 test('students: alumnos activos del CRM o lista vacía', async () => {
   const files = new Map();
   const { api } = setup({ files });

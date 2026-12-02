@@ -18,13 +18,12 @@ export function createEjerciciosApi({ storage, fetch = globalThis.fetch, now = (
   let info = null; // { meta, used } leído del almacenamiento; se relee tras cada cambio
   let gz = null; // bytes del gzip instalado (≈10 MB) para no releerlos del almacenamiento en cada vista previa
   let sheet = null; // última vista previa: { opts, items } — el PDF es exactamente lo que se vio
-  let checked = false;
   const listeners = [];
 
   const refresh = async () => { info = { meta: await P.readMeta(storage), used: (await H.load(storage)).length }; };
   async function state() {
     if (!info) await refresh();
-    if (!checked) { checked = true; check(); } // comprobación silenciosa al abrir, como Cue al cargar la ventana
+    // Sin comprobación al abrir: solo se conecta si el usuario lo pide (Buscar actualizaciones o Descargar base).
     const { meta, used } = info, d = S.downloading;
     return {
       ok: true,
@@ -59,6 +58,7 @@ export function createEjerciciosApi({ storage, fetch = globalThis.fetch, now = (
   async function check() {
     try { S.remote = await fetchManifest(new AbortController().signal); S.remoteError = ''; } catch (e) { if (e.code === 'formato') { S.remote = null; S.remoteError = e.message; } }
     push();
+    return { ok: true };
   }
 
   async function download() {

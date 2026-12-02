@@ -86,9 +86,9 @@
     kids.push(h('div', { class: 'stats' }, stat('Publicada', isoDate(m.date)), stat('Problemas', num(m.count)), stat('Tamaño', fmt.size(m.bytes)), stat('Instalada', isoDate(m.installedAt))));
     kids.push(panel('Actualizaciones',
       S.update ? h('p', { class: 'preview', text: `Hay una base más nueva (del ${isoDate(S.remote.date)}, ${num(S.remote.count)} problemas, ${fmt.size(S.remote.bytes)}).` })
-        : h('p', { class: 'sub', text: S.remote ? 'Tienes la base más reciente.' : 'No se pudo comprobar si hay una base más nueva (¿sin conexión?). La tuya sigue funcionando.' }),
+        : h('p', { class: 'sub', text: S.remote ? 'Tienes la base más reciente.' : searched ? 'No se pudo comprobar si hay una base más nueva (¿sin conexión?). La tuya sigue funcionando.' : 'Pulsa «Buscar actualizaciones» para ver si hay una base más nueva.' }),
       h('div', { class: 'row' },
-        S.update ? btn('Actualizar base', download, 'btn small', 'update') : null,
+        S.update ? btn('Actualizar base', download, 'btn small', 'update') : btn('Buscar actualizaciones', search, 'btn small', 'search'),
         btn('Quitar base', removeBase, 'btn small ghost danger-text', 'remove'))));
     kids.push(panel('Problemas ya usados',
       h('p', { class: 'sub', text: S.used ? `${fmt.count(S.used, 'problema usado', 'problemas usados')} en fichas anteriores. Con «No repetir» no vuelven a salir.` : 'Todavía no has guardado ninguna ficha.' }),
@@ -182,6 +182,8 @@
     const r = await call(api.pdf({}));
     if (r.ok) { prev = null; render(); notify('Ficha lista: ' + r.file); }
   }
+  let searched = false;
+  async function search() { searched = true; await call(api.check()); }
   async function download() {
     const r = await call(api.download());
     if (r.ok) { prev = null; notify('Base de problemas instalada. Ya puedes hacer fichas sin conexión.'); view = 'ficha'; call(api.state()); }
