@@ -1,5 +1,5 @@
 // Chedex Profesores · shell: menú inferior con «Herramientas» (tarjetas, datos de manifest.js de cada una en Cue)
-// y «Perfil» (versión, código vinculado y copia en la nube).
+// y «Perfil» (cuenta con código vinculado, copia en la nube y versión).
 import { App } from '@capacitor/app';
 import { setupApp } from '../shared/nav.js';
 import { capacitorStorage } from '../platform/storage.js';
@@ -110,7 +110,8 @@ export function setupProfile(doc, { cloud, storage, confirm = (m) => globalThis.
     linked = Boolean(token);
     $('pLinked').hidden = !linked;
     $('pForm').hidden = linked;
-    $('pHint').textContent = linked ? '••••' + token.slice(-4) : '';
+    $('pHint').textContent = linked ? '••••••••' + token.slice(-4) : '';
+    $('pTitle').textContent = 'Chedex Profesores';
     if (!linked) { showConfirm(false); $('cloudLast').textContent = 'Última copia: —'; }
     gate();
   };
@@ -123,6 +124,8 @@ export function setupProfile(doc, { cloud, storage, confirm = (m) => globalThis.
       if (e.code === 'BAD_TOKEN') sayLink('Este código ya no vale. Desvincúlalo y vincula uno nuevo de chedex.app/copia.', true);
     } finally { gate(); }
   };
+  // Nombre de Lichess del código; si no llega (servidor antiguo, sin red, código del launcher sin acceso) se queda el título.
+  const loadName = () => cloud.account().then((a) => { if (linked && a) $('pTitle').textContent = '@' + a.username; });
   const refresh = () => run('Consultando la copia de la nube…', async () => { showMeta(await cloud.info()); say(''); });
 
   $('pForm').addEventListener('submit', (e) => {
@@ -132,7 +135,7 @@ export function setupProfile(doc, { cloud, storage, confirm = (m) => globalThis.
       $('pCode').value = '';
       showLink(await cloud.getToken());
       sayLink('Código vinculado.');
-      await refresh();
+      await Promise.all([loadName(), refresh()]);
     }, sayLink);
   });
 
@@ -188,5 +191,5 @@ export function setupProfile(doc, { cloud, storage, confirm = (m) => globalThis.
   });
 
   showLink('');
-  return cloud.getToken().then((t) => { showLink(t); if (t) return refresh(); }, () => {});
+  return cloud.getToken().then((t) => { showLink(t); if (t) return Promise.all([loadName(), refresh()]); }, () => {});
 }

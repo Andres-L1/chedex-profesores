@@ -11,7 +11,7 @@ import { seal, open } from './cloud-crypto.js';
 
 export const BASE = 'https://chedex.app';
 export const TOKEN_FILE = 'cloud/codigo.txt';
-export const MIN_PASSWORD = 10;
+export const MIN_PASSWORD = 6;
 const MAX_SIZE = 10485760;
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const PARTS = [['crm', 'CRM'], ['torneos', 'Torneos'], ['seguimiento', 'Seguimiento']];
@@ -59,6 +59,9 @@ export function createCloudBackup({ storage, fetch = (...a) => globalThis.fetch(
   const info = () => call('GET', '/api/backup'); // { createdAt, size, device, app } o null
   const download = () => call('GET', '/api/backup/data'); // { envelope, createdAt, device, app } o null
   const removeRemote = () => call('DELETE', '/api/backup');
+  // { username } o null. Sin código, servidor antiguo (404/sin CORS) o sin red: null, para que el Perfil siga.
+  const account = () => call('GET', '/api/backup/account')
+    .then((d) => (d && typeof d.username === 'string' && d.username ? { username: d.username } : null), () => null);
 
   // ---------- Paquete ----------
   // Lee y valida cada archivo de herramienta sin mover nada: exportBackup apartaría un archivo dañado y subiría vacío.
@@ -141,5 +144,5 @@ export function createCloudBackup({ storage, fetch = (...a) => globalThis.fetch(
     await apply(plain);
   }
 
-  return { getToken, setToken, info, download, removeRemote, collect, apply, upload, restore };
+  return { getToken, setToken, account, info, download, removeRemote, collect, apply, upload, restore };
 }

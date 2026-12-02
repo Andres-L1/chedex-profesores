@@ -48,32 +48,32 @@ body.with-mnav { box-sizing: border-box; }
 .tab { display: flex; flex-direction: column; gap: 14px; }
 .tab[hidden] { display: none; }
 
-/* Perfil: mismo lenguaje que #profile del Launcher (Cue/src/launcher). */
-.profile { gap: 26px; }
+/* Perfil: mismo lenguaje que #profile del Launcher (Cue/src/launcher), en tarjetas de una columna. */
+.profile { gap: 16px; }
+.card { padding: 20px 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--panel); }
+.card .eyebrow, .card h1 { margin-left: 0; margin-right: 0; padding: 0; }
+.profile h1 { margin-bottom: 2px; font-size: 32px; overflow-wrap: anywhere; }
 .copy { display: flex; flex-direction: column; gap: 12px; }
 .copy[hidden] { display: none; }
-.profile h1 span { color: var(--muted); font: 500 14px var(--mono); letter-spacing: 0; }
 .desc { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
-.gate-label { font: 500 10.5px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
-.gate-input { width: 100%; box-sizing: border-box; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 500 14px var(--mono); }
+.gate-label { font: 500 10.5px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 6px 0 -4px; }
+.gate-input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 500 14px var(--mono); }
 .gate-input:focus { outline: none; border-color: var(--orange); box-shadow: var(--halo); }
-.gate-link { cursor: pointer; background: none; border: 0; color: var(--orange); font: 600 13.5px var(--font); text-decoration: underline; padding: 10px 0; min-height: 44px; align-self: flex-start; }
+.gate-link { cursor: pointer; background: none; border: 0; color: var(--orange); font: 600 13.5px var(--font); text-decoration: underline; padding: 10px 0; min-height: 44px; align-self: center; }
 .gate-link.danger { color: #ff8a7a; }
 .gate-link:disabled { opacity: .45; }
-.code-hint { margin: 0; font: 500 16px var(--mono); letter-spacing: .12em; color: var(--text); }
-.cta { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-.btn { justify-content: center; padding: 12px 20px; font-size: 15px; }
+.code-hint { margin: 0; font: 500 18px var(--mono); letter-spacing: .12em; color: var(--text); }
+.btn { justify-content: center; min-height: 48px; padding: 12px 20px; font-size: 15px; width: 100%; }
 .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); box-shadow: none; }
 .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 .msg:empty { display: none; }
 .msg.err { color: #ff8a7a; }
-.cloud { padding-top: 22px; border-top: 1px solid var(--line); }
 .cloud-last { color: var(--text); }
 .gate-note { color: var(--orange); font-weight: 700; }
 .gate-note[hidden] { display: none; }
-.cloud .warn { margin: 0; padding: 10px 12px; border-left: 3px solid var(--orange); background: var(--panel); border-radius: 8px; font-size: 13px; line-height: 1.5; color: #d8d7d1; }
-.cloud .actions, .cloud .confirm { display: flex; flex-direction: column; gap: 12px; }
-.cloud .confirm { padding: 12px; border-radius: 12px; border: 1px solid rgba(238,123,48,.5); background: var(--panel-2); }
+.cloud .warn { margin: 4px 0 0; padding: 10px 12px; border-left: 3px solid var(--orange); background: var(--bg); border-radius: 8px; font-size: 13px; line-height: 1.5; color: #d8d7d1; }
+.cloud .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.cloud .confirm { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 12px; border: 1px solid rgba(238,123,48,.5); background: var(--panel-2); }
 .cloud .confirm[hidden] { display: none; }
-.foot { display: flex; flex-direction: column; gap: 6px; padding: 18px 0 4px; border-top: 1px solid var(--line); font: 500 10.5px var(--mono); letter-spacing: .08em; color: #5d6068; }
-.foot a { color: var(--orange); font: 700 13.5px var(--font); letter-spacing: 0; }
+.foot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 4px; text-align: center; font: 500 10.5px var(--mono); letter-spacing: .08em; color: #5d6068; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--orange); font: 700 13.5px var(--font); letter-spacing: 0; }

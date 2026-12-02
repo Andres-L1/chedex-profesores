@@ -11,11 +11,11 @@ const HTML = readFileSync(new URL('../src/shell/index.html', import.meta.url), '
 const TOKEN = 'abcdefghijklmnopqrstuvwxyz0123456789_-aWXYZ';
 const flush = () => new Promise((r) => setTimeout(r, 20));
 
-function page({ token = '', confirm = () => true } = {}) {
+const NO_BACKUP = async () => new Response(JSON.stringify({ error: 'No hay' }), { status: 404 });
+function page({ token = '', confirm = () => true, fetch = NO_BACKUP } = {}) {
   const { document, window } = parseHTML(HTML);
   const files = new Map(token ? [[TOKEN_FILE, token]] : []);
   const storage = memoryStorage({ files });
-  const fetch = async () => new Response(JSON.stringify({ error: 'No hay' }), { status: 404 });
   const cloud = createCloudBackup({ storage, fetch });
   const $ = (id) => document.getElementById(id);
   return { document, window, files, $, ready: setupProfile(document, { cloud, storage, confirm }) };
@@ -62,7 +62,7 @@ test('vincular guarda el código, muestra los 4 últimos y activa la nube', asyn
   $('pForm').dispatchEvent(new document.defaultView.Event('submit'));
   await flush();
   assert.equal(files.get(TOKEN_FILE), TOKEN);
-  assert.equal($('pHint').textContent, '••••WXYZ');
+  assert.equal($('pHint').textContent, '••••••••WXYZ');
   assert.equal($('pCode').value, '');
   assert.deepEqual([$('pForm').hidden, $('pLinked').hidden, $('cloudGate').hidden], [true, false, true]);
   for (const id of CLOUD_BUTTONS) assert.equal($(id).disabled, false, id);
@@ -74,7 +74,7 @@ test('desvincular pide confirmación y borra solo el código', async () => {
   const { document, $, files, ready } = page({ token: TOKEN, confirm: () => { asked++; return answer; } });
   files.set('crm/crm.json', '{"datos":1}');
   await ready;
-  assert.equal($('pHint').textContent, '••••WXYZ');
+  assert.equal($('pHint').textContent, '••••••••WXYZ');
   click(document, $('pUnlink'));
   await flush();
   assert.equal(asked, 1);
@@ -86,4 +86,52 @@ test('desvincular pide confirmación y borra solo el código', async () => {
   assert.equal(files.get('crm/crm.json'), '{"datos":1}', 'los datos no cambian');
   assert.deepEqual([$('pForm').hidden, $('pLinked').hidden, $('cloudGate').hidden], [false, true, false]);
   for (const id of CLOUD_BUTTONS) assert.equal($(id).disabled, true, id);
+});
+
+// account() falso: /api/backup/account con nombre; el resto como un servidor sin copia.
+const withAccount = (username) => async (url) => (new URL(url).pathname === '/api/backup/account'
+  ? new Response(JSON.stringify({ username }))
+  : NO_BACKUP());
+
+test('cabecera del Perfil: @usuario si account() lo da; si no, «Chedex Profesores»', async () => {
+  let p = page({ token: TOKEN, fetch: withAccount('AliceLichess') });
+  await p.ready;
+  assert.equal(p.$('pTitle').textContent, '@AliceLichess');
+  assert.equal(p.$('pHint').textContent, '••••••••WXYZ', '8 puntos y los 4 últimos');
+
+  p = page({ token: TOKEN, fetch: withAccount(null) });
+  await p.ready;
+  assert.equal(p.$('pTitle').textContent, 'Chedex Profesores', 'código del launcher sin nombre');
+
+  p = page({ token: TOKEN, fetch: async () => { throw new TypeError('Failed to fetch'); } });
+  await p.ready;
+  assert.equal(p.$('pTitle').textContent, 'Chedex Profesores', 'sin red el Perfil sigue');
+  assert.equal(p.$('pLinked').hidden, false);
+  assert.match(p.$('cloudMsg').textContent, /No se pudo conectar/);
+
+  p = page({ fetch: withAccount('AliceLichess') });
+  await p.ready;
+  assert.equal(p.$('pTitle').textContent, 'Chedex Profesores', 'sin código');
+});
+
+test('al vincular sale @usuario y al desvincular vuelve «Chedex Profesores»', async () => {
+  const { document, $, ready } = page({ fetch: withAccount('AliceLichess') });
+  await ready;
+  $('pCode').value = TOKEN;
+  $('pForm').dispatchEvent(new document.defaultView.Event('submit'));
+  await flush();
+  assert.equal($('pTitle').textContent, '@AliceLichess');
+  click(document, $('pUnlink'));
+  await flush();
+  assert.equal($('pTitle').textContent, 'Chedex Profesores');
+});
+
+test('Perfil: textos del launcher y versión en el pie', () => {
+  const { $, document } = page();
+  assert.equal($('cloudPass').getAttribute('placeholder'), 'Mínimo 6 caracteres');
+  assert.equal($('cloudUp').textContent, 'Subir');
+  assert.equal($('cloudDown').textContent, 'Descargar');
+  assert.equal(document.querySelector('.cloud .warn').textContent, 'Si olvidas la contraseña de copia, no hay recuperación posible. Ni nosotros podremos ayudarte: es el precio de que no podamos ver nada.');
+  assert.ok($('ver').closest('.foot'), '#ver en el pie');
+  assert.equal($('pRefresh'), null); assert.equal($('pUpdate'), null);
 });

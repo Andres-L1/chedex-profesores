@@ -22,55 +22,51 @@
     </div>
 
     <div id="tabProfile" class="tab profile" hidden>
-      <section class="copy" aria-labelledby="pTitle">
+      <section class="card copy" aria-labelledby="pTitle">
         <p class="eyebrow"><i></i>Perfil</p>
-        <h1 id="pTitle">Chedex Profesores <span id="ver"></span></h1>
-        <p class="desc">Tus datos se guardan en este móvil. Haz copias desde cada herramienta o súbelas cifradas a la nube.</p>
-      </section>
-
-      <section class="copy" aria-labelledby="linkTitle">
-        <p id="linkTitle" class="gate-label">Código vinculado</p>
+        <h1 id="pTitle">Chedex Profesores</h1>
         <div id="pLinked" class="copy" hidden>
+          <p class="gate-label">Código vinculado</p>
           <p id="pHint" class="code-hint"></p>
-          <div class="cta"><button id="pUnlink" class="btn ghost" type="button">Desvincular</button></div>
+          <button id="pUnlink" class="btn ghost" type="button">Desvincular</button>
         </div>
         <form id="pForm" class="copy">
+          <p class="desc">Tus datos se guardan en este móvil. Vincula tu código de chedex.app para subirlos cifrados a la nube.</p>
           <label class="gate-label" for="pCode">Código de vinculación</label>
           <input id="pCode" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega aquí tu código">
-          <div class="cta">
-            <button id="pLink" class="btn" type="submit">Vincular</button>
-            <a class="gate-link" href="https://chedex.app/copia" target="_blank" rel="noopener">Conseguir mi código en chedex.app</a>
-          </div>
+          <button id="pLink" class="btn" type="submit">Vincular</button>
+          <a class="gate-link" href="https://chedex.app/copia" target="_blank" rel="noopener">Conseguir mi código en chedex.app</a>
         </form>
         <p id="pMsg" class="desc msg" role="status" aria-live="polite"></p>
       </section>
 
-      <section class="copy cloud" aria-labelledby="cloudTitle">
+      <section class="card copy cloud" aria-labelledby="cloudTitle">
         <p class="eyebrow"><i></i><span id="cloudTitle">Copia en la nube</span></p>
-        <p class="desc">Sube CRM, Torneos y Seguimiento cifrados con tu contraseña y recupéralos en otro móvil o en el PC. chedex.app no puede leerlos.</p>
+        <p class="desc">Sube CRM, Torneos y Seguimiento cifrados con una contraseña que solo tú conoces y recupéralos en otro dispositivo.</p>
         <p id="cloudGate" class="desc gate-note" hidden>Vincula tu código arriba para usar la copia en la nube</p>
         <p id="cloudLast" class="desc cloud-last">Última copia: —</p>
-        <label class="gate-label" for="cloudPass">Contraseña de copia (mínimo 10 caracteres)</label>
-        <input id="cloudPass" class="gate-input" type="password" autocomplete="new-password">
+        <label class="gate-label" for="cloudPass">Contraseña de copia</label>
+        <input id="cloudPass" class="gate-input" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
         <div id="cloudRepeatRow" class="copy">
           <label class="gate-label" for="cloudRepeat">Repite la contraseña</label>
           <input id="cloudRepeat" class="gate-input" type="password" autocomplete="new-password">
         </div>
         <p class="warn">Si olvidas la contraseña de copia, no hay recuperación posible. Ni nosotros podremos ayudarte: es el precio de que no podamos ver nada.</p>
+        <p id="cloudMsg" class="desc msg" role="status" aria-live="polite"></p>
         <div class="actions">
-          <button id="cloudUp" type="button" class="btn">Subir copia</button>
-          <button id="cloudDown" type="button" class="btn ghost">Descargar copia</button>
+          <button id="cloudUp" type="button" class="btn">Subir</button>
+          <button id="cloudDown" type="button" class="btn ghost">Descargar</button>
         </div>
         <div id="cloudConfirm" class="confirm" hidden>
           <p id="cloudConfirmText" class="desc"></p>
           <button id="cloudReplace" type="button" class="btn">Sustituir los datos de este móvil</button>
           <button id="cloudCancel" type="button" class="btn ghost">Cancelar</button>
         </div>
-        <p id="cloudMsg" class="desc msg" role="status" aria-live="polite"></p>
         <button id="cloudDelete" type="button" class="gate-link danger">Borrar copia de la nube</button>
       </section>
 
       <footer class="foot">
+        <span>Chedex Profesores <span id="ver"></span></span>
         <a href="https://chedex.app/privacidad-app" target="_blank" rel="noopener">Política de privacidad</a>
         <span>Un proyecto de TopChess</span>
       </footer>

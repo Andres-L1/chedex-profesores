@@ -100,7 +100,8 @@ test('subir: primera vez pide repetir, y sobre una copia con otra contraseña pi
   const { storage } = await seeded();
   const srv = fakeServer();
   const c = client(storage, srv);
-  await assert.rejects(c.upload('corta'), /al menos 10/);
+  await assert.rejects(c.upload('corta'), /al menos 6 caracteres/);
+  await assert.rejects(c.upload('seis66'), (e) => e.code === 'MISMATCH', '6 caracteres ya valen');
   await assert.rejects(c.upload(PASS, { repeat: PASS + 'x' }), (e) => e.code === 'MISMATCH');
   assert.equal(srv.slot, null);
   await c.upload(PASS, { repeat: PASS });
@@ -176,4 +177,22 @@ test('subir con un archivo local dañado: se rechaza sin red, sin apartarlo y si
   const srv = fakeServer();
   await client(storage, srv).upload(PASS, { repeat: PASS });
   assert.ok(srv.slot);
+});
+
+test('account(): usuario del código; sin código, 404, sin nombre o sin red devuelve null sin lanzar', async () => {
+  const storage = memoryStorage();
+  const reply = (status, body) => async () => new Response(JSON.stringify(body), { status });
+  let calls = 0;
+  const counted = async () => { calls++; return new Response('{}'); };
+  assert.equal(await createCloudBackup({ storage, fetch: counted }).account(), null, 'sin código');
+  assert.equal(calls, 0, 'sin código no llama');
+  await storage.write(TOKEN_FILE, TOKEN);
+  let req;
+  const ok = async (url, opts) => { req = [url, opts.method, opts.headers.Authorization]; return new Response(JSON.stringify({ username: 'Alice' })); };
+  assert.deepEqual(await createCloudBackup({ storage, fetch: ok }).account(), { username: 'Alice' });
+  assert.deepEqual(req, ['https://chedex.app/api/backup/account', 'GET', `Bearer ${TOKEN}`]);
+  assert.equal(await createCloudBackup({ storage, fetch: reply(404, { error: 'No' }) }).account(), null, 'servidor antiguo');
+  assert.equal(await createCloudBackup({ storage, fetch: reply(200, { username: null }) }).account(), null, 'código del launcher sin acceso');
+  assert.equal(await createCloudBackup({ storage, fetch: reply(401, { error: 'No' }) }).account(), null);
+  assert.equal(await createCloudBackup({ storage, fetch: async () => { throw new TypeError('Failed to fetch'); } }).account(), null, 'sin red');
 });
