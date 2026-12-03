@@ -68,6 +68,10 @@ body.with-mnav { box-sizing: border-box; }
 .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 .msg:empty { display: none; }
 .msg.err { color: #ff8a7a; }
+.pair { display: flex; flex-direction: column; gap: 12px; padding: 14px 12px; border-radius: 12px; border: 1px solid rgba(238,123,48,.5); background: var(--panel-2); }
+.pair[hidden], .btn[hidden], .pair .desc[hidden] { display: none; }
+.pair-check { margin: 0; text-align: center; font: 700 40px var(--mono); letter-spacing: .3em; padding-left: .3em; color: var(--orange); }
+.pair-check:empty { display: none; }
 .cloud-last { color: var(--text); }
 .gate-note { color: var(--orange); font-weight: 700; }
 .gate-note[hidden] { display: none; }

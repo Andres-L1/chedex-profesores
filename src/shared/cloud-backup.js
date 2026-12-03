@@ -63,6 +63,42 @@ export function createCloudBackup({ storage, fetch = (...a) => globalThis.fetch(
   const account = () => call('GET', '/api/backup/account')
     .then((d) => (d && typeof d.username === 'string' && d.username ? { username: d.username } : null), () => null);
 
+  // ---------- Emparejamiento (generar el código desde el Perfil; contrato en CHEDEX/server/backup-api.js) ----------
+  // Sin código ni cookies. El secret solo vive en memoria de quien llama; nunca se guarda ni se registra.
+  async function post(path, body) {
+    try {
+      return await fetch(BASE + path, { method: 'POST', ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) });
+    } catch { return null; }
+  }
+  const errorOf = async (res) => {
+    let data = null;
+    try { data = await res.json(); } catch { /* sin JSON */ }
+    return (data && typeof data.error === 'string' && data.error) || `chedex.app respondió con un error (${res.status}).`;
+  };
+  // { pair, secret, check, url, expiresIn }. Solo se abre una url de chedex.app/copia con el mismo pair.
+  async function startPairing() {
+    const res = await post('/api/backup/pair');
+    if (!res) throw fail('No se pudo conectar con chedex.app. Comprueba la conexión.', 'NETWORK');
+    if (!res.ok) throw fail(await errorOf(res), res.status === 429 ? 'RATE' : 'HTTP');
+    let d = null;
+    try { d = await res.json(); } catch { /* abajo */ }
+    if (!d || !TOKEN_RE.test(d.pair) || !TOKEN_RE.test(d.secret) || !/^[A-Z2-9]{4}$/.test(d.check)
+      || d.url !== `${BASE}/copia?pair=${d.pair}`) throw fail('chedex.app devolvió una respuesta no válida. Vuelve a intentarlo.', 'HTTP');
+    return { pair: d.pair, secret: d.secret, check: d.check, url: d.url, expiresIn: Number(d.expiresIn) || 600 };
+  }
+  // { status: 'pending' | 'done' | 'expired' | 'error', token?, message? }. Nunca lanza.
+  async function claimPairing(pair, secret) {
+    const res = await post('/api/backup/pair/claim', { pair, secret });
+    if (!res) return { status: 'error', message: 'No se pudo conectar con chedex.app. Comprueba la conexión.' };
+    if (res.status === 202) return { status: 'pending' };
+    // 404: inexistente, ya recogido o borrado al caducar; para el usuario es lo mismo que 410.
+    if (res.status === 404 || res.status === 410) return { status: 'expired' };
+    if (!res.ok) return { status: 'error', message: await errorOf(res) };
+    let d = null;
+    try { d = await res.json(); } catch { /* abajo */ }
+    return d && TOKEN_RE.test(d.token) ? { status: 'done', token: d.token } : { status: 'error', message: 'chedex.app devolvió un código no válido. Vuelve a intentarlo.' };
+  }
+
   // ---------- Paquete ----------
   // Lee y valida cada archivo de herramienta sin mover nada: exportBackup apartaría un archivo dañado y subiría vacío.
   async function checkLocal() {
@@ -144,5 +180,5 @@ export function createCloudBackup({ storage, fetch = (...a) => globalThis.fetch(
     await apply(plain);
   }
 
-  return { getToken, setToken, account, info, download, removeRemote, collect, apply, upload, restore };
+  return { getToken, setToken, account, startPairing, claimPairing, info, download, removeRemote, collect, apply, upload, restore };
 }

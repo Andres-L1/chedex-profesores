@@ -31,10 +31,18 @@
           <button id="pUnlink" class="btn ghost" type="button">Desvincular</button>
         </div>
         <form id="pForm" class="copy">
-          <p class="desc">Tus datos se guardan en este móvil. Vincula tu código de chedex.app para subirlos cifrados a la nube.</p>
-          <label class="gate-label" for="pCode">Código de vinculación</label>
+          <p class="desc">Tus datos se guardan en este móvil. Genera tu código de copia con tu cuenta de Lichess para subirlos cifrados a la nube.</p>
+          <button id="pPair" class="btn" type="button">Generar código de copia</button>
+          <div id="pPairBox" class="pair" hidden>
+            <p id="pPairLead" class="desc">Inicia sesión con Lichess en el navegador y confirma este código:</p>
+            <p id="pCheck" class="pair-check"></p>
+            <p id="pPairMsg" class="desc msg" role="status" aria-live="polite"></p>
+            <button id="pPairRetry" class="btn" type="button" hidden>Volver a intentarlo</button>
+            <button id="pPairCancel" class="btn ghost" type="button">Cancelar</button>
+          </div>
+          <label class="gate-label" for="pCode">¿Ya tienes un código? Pégalo aquí</label>
           <input id="pCode" class="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega aquí tu código">
-          <button id="pLink" class="btn" type="submit">Vincular</button>
+          <button id="pLink" class="btn ghost" type="submit">Vincular</button>
           <a class="gate-link" href="https://chedex.app/copia" target="_blank" rel="noopener">Conseguir mi código en chedex.app</a>
         </form>
         <p id="pMsg" class="desc msg" role="status" aria-live="polite"></p>

@@ -196,3 +196,44 @@ test('account(): usuario del código; sin código, 404, sin nombre o sin red dev
   assert.equal(await createCloudBackup({ storage, fetch: reply(401, { error: 'No' }) }).account(), null);
   assert.equal(await createCloudBackup({ storage, fetch: async () => { throw new TypeError('Failed to fetch'); } }).account(), null, 'sin red');
 });
+
+// Emparejamiento: POST /api/backup/pair y /api/backup/pair/claim sin código ni cookies.
+const PAIR = 'p'.repeat(43), SECRET = 's'.repeat(43);
+const json = (status, body) => new Response(JSON.stringify(body), { status });
+const PAIR_OK = { pair: PAIR, secret: SECRET, check: 'AB2C', url: `https://chedex.app/copia?pair=${PAIR}`, expiresIn: 600 };
+
+test('startPairing: POST sin código; valida la respuesta y la url; 429 y red con mensaje', async () => {
+  const seen = [];
+  let reply = () => json(201, PAIR_OK);
+  const fetch = async (url, init) => { seen.push([url, init]); return reply(); };
+  const cloud = createCloudBackup({ storage: memoryStorage(), fetch });
+  assert.deepEqual(await cloud.startPairing(), PAIR_OK);
+  assert.equal(seen[0][0], 'https://chedex.app/api/backup/pair');
+  assert.equal(seen[0][1].method, 'POST');
+  assert.equal(seen[0][1].headers, undefined, 'sin Authorization');
+  reply = () => json(201, { ...PAIR_OK, url: 'https://otro.example/copia?pair=' + PAIR });
+  await assert.rejects(cloud.startPairing(), /respuesta no válida/);
+  reply = () => json(429, { error: 'Demasiados intentos. Espera unos minutos.' });
+  await assert.rejects(cloud.startPairing(), (e) => e.code === 'RATE' && e.message === 'Demasiados intentos. Espera unos minutos.');
+  reply = () => { throw new TypeError('Failed to fetch'); };
+  await assert.rejects(cloud.startPairing(), (e) => e.code === 'NETWORK');
+});
+
+test('claimPairing: pending, done, expired (404/410), 429 y red; nunca lanza', async () => {
+  let reply;
+  const seen = [];
+  const fetch = async (url, init) => { seen.push([url, init]); return reply(); };
+  const cloud = createCloudBackup({ storage: memoryStorage(), fetch });
+  const cases = [
+    [() => json(202, { pending: true }), { status: 'pending' }],
+    [() => json(200, { token: TOKEN }), { status: 'done', token: TOKEN }],
+    [() => json(200, { token: 'corto' }), { status: 'error', message: 'chedex.app devolvió un código no válido. Vuelve a intentarlo.' }],
+    [() => json(410, { error: 'Caducado' }), { status: 'expired' }],
+    [() => json(404, { error: 'No existe' }), { status: 'expired' }],
+    [() => json(429, { error: 'Demasiadas comprobaciones.' }), { status: 'error', message: 'Demasiadas comprobaciones.' }],
+    [() => { throw new TypeError('x'); }, { status: 'error', message: 'No se pudo conectar con chedex.app. Comprueba la conexión.' }],
+  ];
+  for (const [r, want] of cases) { reply = r; assert.deepEqual(await cloud.claimPairing(PAIR, SECRET), want); }
+  assert.equal(seen[0][0], 'https://chedex.app/api/backup/pair/claim');
+  assert.deepEqual([seen[0][1].method, seen[0][1].headers, JSON.parse(seen[0][1].body)], ['POST', { 'Content-Type': 'application/json' }, { pair: PAIR, secret: SECRET }]);
+});

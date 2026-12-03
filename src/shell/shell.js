@@ -87,7 +87,12 @@ if (typeof document !== 'undefined' && document.getElementById('tools')) {
 // Perfil: código vinculado y copia en la nube (src/shared/cloud-backup.js). El código es el mismo para las dos cosas.
 // La contraseña solo vive en el campo y se borra tras cada acción. Devuelve una promesa que se cumple al leer el código.
 const describe = describeBackup;
-export function setupProfile(doc, { cloud, storage, confirm = (m) => globalThis.confirm(m) }) {
+// openUrl: enlace externo como en CRM (Capacitor abre en el navegador del sistema lo que no es de la app).
+// pollMs/pairMs solo cambian en las pruebas.
+export function setupProfile(doc, {
+  cloud, storage, confirm = (m) => globalThis.confirm(m), openUrl = (u) => { globalThis.location.href = u; },
+  pollMs = 3000, pairMs = 600000,
+}) {
   const $ = (id) => doc.getElementById(id);
   const cloudButtons = ['cloudUp', 'cloudDown', 'cloudReplace', 'cloudDelete'].map($);
   let linked = false;
@@ -103,6 +108,7 @@ export function setupProfile(doc, { cloud, storage, confirm = (m) => globalThis.
   const gate = (busy = false) => {
     cloudButtons.forEach((b) => { b.disabled = busy || !linked; });
     $('pLink').disabled = busy;
+    $('pPair').disabled = busy;
     $('pUnlink').disabled = busy;
     $('cloudGate').hidden = linked;
   };
@@ -112,7 +118,7 @@ export function setupProfile(doc, { cloud, storage, confirm = (m) => globalThis.
     $('pForm').hidden = linked;
     $('pHint').textContent = linked ? '••••••••' + token.slice(-4) : '';
     $('pTitle').textContent = 'Chedex Profesores';
-    if (!linked) { showConfirm(false); $('cloudLast').textContent = 'Última copia: —'; }
+    if (!linked) { showConfirm(false); $('cloudLast').textContent = 'Última copia: —'; } else showPair(false);
     gate();
   };
   // Ejecuta una acción con los botones bloqueados; los errores se muestran tal cual (ya vienen en español).
@@ -127,6 +133,66 @@ export function setupProfile(doc, { cloud, storage, confirm = (m) => globalThis.
   // Nombre de Lichess del código; si no llega (servidor antiguo, sin red, código del launcher sin acceso) se queda el título.
   const loadName = () => cloud.account().then((a) => { if (linked && a) $('pTitle').textContent = '@' + a.username; });
   const refresh = () => run('Consultando la copia de la nube…', async () => { showMeta(await cloud.info()); say(''); });
+
+  // ---------- Generar código de copia (emparejamiento) ----------
+  // pairing = { pair, secret, until, timer, busy }: solo en memoria; el secret no sale de aquí salvo hacia claimPairing.
+  let pairing = null;
+  let attempt = 0; // invalida un startPairing en curso al cancelar o reintentar
+  const stopPair = () => { if (pairing) clearTimeout(pairing.timer); pairing = null; };
+  const sayPair = (text, err = false) => { $('pPairMsg').textContent = text; $('pPairMsg').classList.toggle('err', err); };
+  function showPair(on) {
+    if (!on) { stopPair(); attempt++; }
+    $('pPairBox').hidden = !on;
+    $('pPair').hidden = on;
+  }
+  const pairFail = (text) => {
+    stopPair();
+    $('pCheck').textContent = '';
+    $('pPairLead').hidden = true;
+    sayPair(text, true);
+    $('pPairRetry').hidden = false;
+  };
+  async function poll() {
+    const p = pairing;
+    if (!p || p.busy) return;
+    clearTimeout(p.timer);
+    if (Date.now() >= p.until) { pairFail('El emparejamiento ha caducado. Vuelve a intentarlo.'); return; }
+    p.busy = true;
+    const r = await cloud.claimPairing(p.pair, p.secret);
+    p.busy = false;
+    if (pairing !== p) return; // cancelado mientras esperaba
+    if (r.status === 'pending') { p.timer = setTimeout(poll, pollMs); return; }
+    stopPair();
+    if (r.status === 'expired') { pairFail('El emparejamiento ha caducado. Vuelve a intentarlo.'); return; }
+    if (r.status !== 'done') { pairFail(r.message || 'Algo ha fallado.'); return; }
+    try { await cloud.setToken(r.token); } catch (e) { pairFail(e.message); return; } // misma validación que «Vincular»
+    showLink(await cloud.getToken());
+    sayLink('Dispositivo vinculado.');
+    await Promise.all([loadName(), refresh()]);
+  }
+  async function startPair() {
+    stopPair();
+    const mine = ++attempt;
+    showPair(true);
+    $('pPairRetry').hidden = true;
+    $('pPairLead').hidden = true;
+    $('pCheck').textContent = '';
+    sayPair('Creando el código…');
+    let r;
+    try { r = await cloud.startPairing(); } catch (e) { if (mine === attempt) pairFail(e.message || 'Algo ha fallado.'); return; }
+    if (mine !== attempt) return; // cancelado o reintentado mientras se creaba
+    pairing = { pair: r.pair, secret: r.secret, until: Date.now() + pairMs, timer: null, busy: false };
+    $('pPairLead').hidden = false;
+    $('pCheck').textContent = r.check;
+    sayPair('Esperando confirmación…');
+    try { openUrl(r.url); } catch { /* el enlace de abajo sigue disponible */ }
+    pairing.timer = setTimeout(poll, pollMs);
+  }
+  $('pPair').addEventListener('click', startPair);
+  $('pPairRetry').addEventListener('click', startPair);
+  $('pPairCancel').addEventListener('click', () => { showPair(false); sayPair(''); });
+  // Al volver del navegador se comprueba al instante (sin esperar los 3 s).
+  doc.addEventListener('visibilitychange', () => { if (doc.visibilityState !== 'hidden') poll(); });
 
   $('pForm').addEventListener('submit', (e) => {
     e.preventDefault();

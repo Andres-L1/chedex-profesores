@@ -135,3 +135,111 @@ test('Perfil: textos del launcher y versión en el pie', () => {
   assert.ok($('ver').closest('.foot'), '#ver en el pie');
   assert.equal($('pRefresh'), null); assert.equal($('pUpdate'), null);
 });
+
+// Generar código de copia: servidor falso de emparejamiento. claims = respuestas de /pair/claim en orden.
+const PAIR = 'p'.repeat(43), SECRET = 's'.repeat(43);
+function pairServer({ start = () => new Response(JSON.stringify({ pair: PAIR, secret: SECRET, check: 'K7QX', url: `https://chedex.app/copia?pair=${PAIR}`, expiresIn: 600 }), { status: 201 }), claims = [] } = {}) {
+  const srv = { claimed: 0 };
+  srv.fetch = async (url, init = {}) => {
+    const path = new URL(url).pathname;
+    if (path === '/api/backup/pair') return start();
+    if (path === '/api/backup/pair/claim') { const r = claims[Math.min(srv.claimed, claims.length - 1)]; srv.claimed++; return r(); }
+    return withAccount('AliceLichess')(url, init);
+  };
+  return srv;
+}
+const res = (status, body) => () => new Response(JSON.stringify(body), { status });
+function pairPage(srv, opts = {}) {
+  const { document } = parseHTML(HTML);
+  const files = new Map();
+  const storage = memoryStorage({ files });
+  const opened = [];
+  const cloud = createCloudBackup({ storage, fetch: (...a) => srv.fetch(...a) });
+  const ready = setupProfile(document, { cloud, storage, confirm: () => true, openUrl: (u) => opened.push(u), pollMs: 5, ...opts });
+  return { document, files, opened, $: (id) => document.getElementById(id), ready };
+}
+
+test('generar código: abre la url, muestra el check, sondea pending → done y queda vinculado; el secret no se guarda', async () => {
+  const srv = pairServer({ claims: [res(202, { pending: true }), res(202, { pending: true }), res(200, { token: TOKEN })] });
+  const { document, files, opened, $, ready } = pairPage(srv);
+  await ready;
+  assert.equal($('pForm').hidden, false);
+  click(document, $('pPair'));
+  await new Promise((r) => setTimeout(r, 1));
+  assert.deepEqual(opened, [`https://chedex.app/copia?pair=${PAIR}`]);
+  assert.equal($('pPairBox').hidden, false);
+  assert.equal($('pCheck').textContent, 'K7QX');
+  assert.equal($('pPairMsg').textContent, 'Esperando confirmación…');
+  assert.equal($('pPair').hidden, true);
+  for (const v of files.values()) assert.ok(!v.includes(SECRET), 'el secret no se persiste');
+  await flush(); await flush();
+  assert.equal(srv.claimed, 3);
+  assert.equal(files.get(TOKEN_FILE), TOKEN);
+  for (const v of files.values()) assert.ok(!v.includes(SECRET));
+  assert.deepEqual([$('pForm').hidden, $('pLinked').hidden, $('pPairBox').hidden], [true, false, true]);
+  assert.equal($('pTitle').textContent, '@AliceLichess');
+  assert.equal($('pMsg').textContent, 'Dispositivo vinculado.');
+});
+
+test('generar código: caducado (410) muestra el aviso y reintentar; deja de sondear', async () => {
+  const srv = pairServer({ claims: [res(410, { error: 'Caducado' })] });
+  const { document, $, ready, files } = pairPage(srv);
+  await ready;
+  click(document, $('pPair'));
+  await flush(); await flush();
+  assert.equal($('pPairMsg').textContent, 'El emparejamiento ha caducado. Vuelve a intentarlo.');
+  assert.equal($('pPairRetry').hidden, false);
+  assert.equal($('pCheck').textContent, '');
+  const n = srv.claimed;
+  await flush();
+  assert.equal(srv.claimed, n, 'no sigue sondeando');
+  assert.equal(files.has(TOKEN_FILE), false);
+});
+
+test('generar código: 429 al crear muestra el mensaje del servidor; red en el sondeo, mensaje y reintentar', async () => {
+  let srv = pairServer({ start: res(429, { error: 'Demasiados intentos. Espera unos minutos.' }) });
+  let p = pairPage(srv);
+  await p.ready;
+  click(p.document, p.$('pPair'));
+  await flush();
+  assert.equal(p.$('pPairMsg').textContent, 'Demasiados intentos. Espera unos minutos.');
+  assert.equal(p.$('pPairRetry').hidden, false);
+  assert.deepEqual(p.opened, []);
+
+  srv = pairServer({ claims: [() => { throw new TypeError('Failed to fetch'); }] });
+  p = pairPage(srv);
+  await p.ready;
+  click(p.document, p.$('pPair'));
+  await flush(); await flush();
+  assert.match(p.$('pPairMsg').textContent, /No se pudo conectar/);
+  assert.equal(p.$('pPairRetry').hidden, false);
+  // Reintentar crea otro emparejamiento.
+  srv.fetch = pairServer({ claims: [res(200, { token: TOKEN })] }).fetch;
+  click(p.document, p.$('pPairRetry'));
+  await flush(); await flush();
+  assert.equal(p.files.get(TOKEN_FILE), TOKEN);
+});
+
+test('generar código: Cancelar para el sondeo; los 10 min también lo paran', async () => {
+  const srv = pairServer({ claims: [res(202, { pending: true })] });
+  let p = pairPage(srv);
+  await p.ready;
+  click(p.document, p.$('pPair'));
+  await flush();
+  assert.ok(srv.claimed > 0);
+  click(p.document, p.$('pPairCancel'));
+  const n = srv.claimed;
+  await flush(); await flush();
+  assert.equal(srv.claimed, n, 'sin más sondeos tras cancelar');
+  assert.deepEqual([p.$('pPairBox').hidden, p.$('pPair').hidden], [true, false]);
+
+  const srv2 = pairServer({ claims: [res(202, { pending: true })] });
+  p = pairPage(srv2, { pairMs: 15 });
+  await p.ready;
+  click(p.document, p.$('pPair'));
+  await flush(); await flush();
+  assert.equal(p.$('pPairMsg').textContent, 'El emparejamiento ha caducado. Vuelve a intentarlo.');
+  const m = srv2.claimed;
+  await flush();
+  assert.equal(srv2.claimed, m);
+});
