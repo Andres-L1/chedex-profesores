@@ -54,6 +54,24 @@ test('save de alumno y clase; repeat crea las clases; borrar la serie con scope'
   assert.equal(calls.changes.at(-1), del.data, 'onChange recibe los datos guardados');
 });
 
+// Dos clics seguidos sin esperar al primero (la interfaz aún no ha refrescado): las dos operaciones por elemento se conservan.
+test('notas y asignaciones por elemento: dos cambios rápidos no se pisan', async () => {
+  const { api } = setup();
+  const ana = (await api.save({ kind: 'students', op: 'upsert', item: { name: 'Ana' } })).id;
+  const bea = (await api.save({ kind: 'students', op: 'upsert', item: { name: 'Bea' } })).id;
+  const task = (await api.save({ kind: 'tasks', op: 'upsert', item: { title: 'Mates' } })).id;
+  // Escenario A: asignar a Ana y a Bea, y luego marcar las dos como hechas, en paralelo.
+  await Promise.all([ana, bea].map((studentId) => api.save({ kind: 'tasks', op: 'assign', id: task, studentId, item: { date: '2026-11-30', done: false } })));
+  const [s1, s2] = await Promise.all([ana, bea].map((studentId) => api.save({ kind: 'tasks', op: 'setAssigned', id: task, studentId, patch: { done: true } })));
+  assert.equal(s1.ok && s2.ok, true);
+  assert.deepEqual(s2.data.tasks[0].assigned.map((a) => [a.studentId, a.done]), [[ana, true], [bea, true]]);
+  // Escenario B: dos notas seguidas.
+  const notes = await Promise.all(['Uno', 'Dos'].map((text) => api.save({ kind: 'students', op: 'addNote', id: ana, note: { date: '2026-11-30', text } })));
+  assert.deepEqual(notes[1].data.students.find((s) => s.id === ana).notes.map((n) => n.text).sort(), ['Dos', 'Uno']);
+  const un = await api.save({ kind: 'tasks', op: 'unassign', id: task, studentId: ana });
+  assert.deepEqual(un.data.tasks[0].assigned.map((a) => a.studentId), [bea]);
+});
+
 test('save no válido: { ok:false, error } en español y no guarda nada', async () => {
   const { api, files } = setup();
   const r = await api.save({ kind: 'students', op: 'upsert', item: { name: '' } });
