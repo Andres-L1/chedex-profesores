@@ -102,6 +102,22 @@ test('copias: exportar, importar la del Launcher (conserva campos), listar, rest
   assert.match((await api.backup.restore('../torneos.json')).error, /ya no existe/);
 });
 
+// Copia hecha con la lógica del launcher 1.7.4: eliminatoria de 6 con t.seeds y el rating de Fede subido a 2500 tras la ronda 1.
+test('eliminatoria del Launcher con siembra guardada y rating editado: el cuadro sigue', async () => {
+  const text = readFileSync(new URL('./fixtures/torneos/launcher-ko-seeds.json', import.meta.url), 'utf8');
+  const { api } = setup({ pick: { name: 'chedex-torneos-copia-2026-12-03.json', text } });
+  const imp = await api.backup.import();
+  const t = imp.data.tournaments[0];
+  const [ana, bea, carla, dani] = t.seeds;
+  assert.equal(imp.views[t.id].error, '');
+  await finish(api, t.id, 1); // ganan Carla y Dani (blancas)
+  const g = await api.save({ op: 'generateRound', id: t.id });
+  assert.equal(g.ok, true);
+  assert.deepEqual(g.data.tournaments[0].rounds[1].pairings.map((p) => [p.white, p.black]), [[ana, dani], [bea, carla]]);
+  assert.deepEqual(g.data.tournaments[0].seeds, t.seeds);
+  assert.equal(g.views[t.id].error, '');
+});
+
 test('importar: cancelado, JSON roto o versión más nueva no cambian nada', async () => {
   for (const [pick, re] of [[null, null], [{ name: 'x.json', text: '{ roto' }, /.+/], [{ name: 'x.json', text: '{"version":2,"tournaments":[]}' }, /nueva/]]) {
     const { api } = setup({ pick });

@@ -1,0 +1,119 @@
+{
+ "version": 1,
+ "tournaments": [
+  {
+   "name": "Copa del Launcher",
+   "format": "eliminatoria",
+   "roundsPlan": {
+    "total": 3,
+    "minutesEach": 55
+   },
+   "id": "a1111111-0000-4000-8000-000000000001",
+   "createdAt": "2026-12-03",
+   "status": "en curso",
+   "players": [
+    {
+     "name": "Ana",
+     "rating": 2000,
+     "fideId": "",
+     "id": "a1111111-0000-4000-8000-000000000002",
+     "active": true,
+     "byeRounds": []
+    },
+    {
+     "name": "Bea",
+     "rating": 1900,
+     "fideId": "",
+     "id": "a1111111-0000-4000-8000-000000000003",
+     "active": true,
+     "byeRounds": []
+    },
+    {
+     "name": "Carla",
+     "rating": 1800,
+     "fideId": "",
+     "id": "a1111111-0000-4000-8000-000000000004",
+     "active": true,
+     "byeRounds": []
+    },
+    {
+     "name": "Dani",
+     "rating": 1700,
+     "fideId": "",
+     "id": "a1111111-0000-4000-8000-000000000005",
+     "active": true,
+     "byeRounds": []
+    },
+    {
+     "name": "Eva",
+     "rating": 1600,
+     "fideId": "",
+     "id": "a1111111-0000-4000-8000-000000000006",
+     "active": true,
+     "byeRounds": []
+    },
+    {
+     "name": "Fede",
+     "rating": 2500,
+     "fideId": "",
+     "id": "a1111111-0000-4000-8000-000000000007",
+     "active": true,
+     "byeRounds": []
+    }
+   ],
+   "rounds": [
+    {
+     "n": 1,
+     "pairings": [
+      {
+       "white": "a1111111-0000-4000-8000-000000000005",
+       "black": "a1111111-0000-4000-8000-000000000006",
+       "board": 1,
+       "result": null
+      },
+      {
+       "white": "a1111111-0000-4000-8000-000000000004",
+       "black": "a1111111-0000-4000-8000-000000000007",
+       "board": 2,
+       "result": null
+      }
+     ]
+    }
+   ],
+   "when": {
+    "date": "",
+    "time": "",
+    "mode": "presencial",
+    "place": "",
+    "platform": "",
+    "link": "",
+    "notes": ""
+   },
+   "pace": {
+    "preset": "otro",
+    "minutes": 15,
+    "increment": 10
+   },
+   "capacity": 0,
+   "options": {
+    "tiebreaks": [],
+    "pairing": "dutch",
+    "twoGames": false,
+    "points": {
+     "win": 1,
+     "draw": 0.5,
+     "loss": 0,
+     "bye": 1
+    }
+   },
+   "seeds": [
+    "a1111111-0000-4000-8000-000000000002",
+    "a1111111-0000-4000-8000-000000000003",
+    "a1111111-0000-4000-8000-000000000004",
+    "a1111111-0000-4000-8000-000000000005",
+    "a1111111-0000-4000-8000-000000000006",
+    "a1111111-0000-4000-8000-000000000007"
+   ]
+  }
+ ]
+}
