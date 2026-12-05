@@ -2,7 +2,7 @@
 // (adapter.js); la barra inferior es window.ejerciciosNav (entry.js, mountNav) en lugar de la barra lateral.
 // Los datos se insertan siempre como texto (ChedexUI.h nunca usa innerHTML).
 (function () {
-  const { h, add, fmt, notify, ask } = window.ChedexUI;
+  const { h, add, fmt, notify, ask, busy, viewIn } = window.ChedexUI;
   const $ = (id) => document.getElementById(id);
   const api = window.ejercicios;
   const nav = window.ejerciciosNav;
@@ -14,6 +14,8 @@
   const f = { themes: new Set(['mateIn2']), level: '1000', min: 1000, max: 1399, count: 9, title: 'Ficha de ejercicios', student: '', solutions: true, noRepeat: true };
 
   const btn = (text, onclick, cls = 'btn small', k, extra) => h('button', { class: cls, type: 'button', text, onclick, 'data-k': k, ...extra });
+  // act(fn): el botón pulsado queda ocupado (ChedexUI.busy) mientras fn espera.
+  const act = (fn) => (e) => busy(e.currentTarget, () => fn(e));
   const panel = (title, ...kids) => h('section', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h2', { text: title })), kids);
   const isoDate = (d) => (d ? fmt.date(d.slice(0, 10)) : '—');
   const num = (n) => n.toLocaleString('es-ES');
@@ -44,7 +46,7 @@
     if (S.status === 'downloading') return add(box, [downloading()]);
     if (view === 'base') return add(box, [baseView()]);
     if (!installed) return add(box, [welcome()]);
-    add($('viewActions'), [btn(prev ? 'Otra selección' : 'Generar vista previa', generate, 'btn small ghost', 'generate-top')]);
+    add($('viewActions'), [btn(prev ? 'Otra selección' : 'Generar vista previa', act(generate), 'btn small ghost', 'generate-top')]);
     add(box, [h('div', { class: 'gen' }, formPanel(), previewPanel())]);
   }
 
@@ -57,7 +59,7 @@
         h('p', { text: 'Ejercicios usa una selección de problemas de Lichess filtrados por calidad. Se descarga una sola vez en este móvil y desde entonces las fichas se hacen sin conexión.' }),
         r ? h('div', { class: 'facts' }, fact('Problemas', num(r.count)), fact('Tamaño', fmt.size(r.bytes)), fact('Publicada', isoDate(r.date)))
           : h('p', { class: 'warnbox', text: S.remoteError || 'Ahora mismo no se puede consultar la base publicada (¿sin conexión?). Puedes intentar la descarga igualmente cuando tengas internet.' }),
-        h('div', { class: 'row' }, btn(r ? `Descargar base · ${fmt.size(r.bytes)}` : 'Descargar base', download, 'btn small', 'download')),
+        h('div', { class: 'row' }, btn(r ? `Descargar base · ${fmt.size(r.bytes)}` : 'Descargar base', act(download), 'btn small', 'download')),
         h('p', { class: 'field-hint', text: 'Es opcional. Puedes quitarla cuando quieras desde «Base de problemas».' })));
   }
   const fact = (k, v) => h('div', { class: 'fact' }, h('small', { text: k }), h('b', { text: v }));
@@ -88,11 +90,11 @@
       S.update ? h('p', { class: 'preview', text: `Hay una base más nueva (del ${isoDate(S.remote.date)}, ${num(S.remote.count)} problemas, ${fmt.size(S.remote.bytes)}).` })
         : h('p', { class: 'sub', text: S.remote ? 'Tienes la base más reciente.' : searched ? 'No se pudo comprobar si hay una base más nueva (¿sin conexión?). La tuya sigue funcionando.' : 'Pulsa «Buscar actualizaciones» para ver si hay una base más nueva.' }),
       h('div', { class: 'row' },
-        S.update ? btn('Actualizar base', download, 'btn small', 'update') : btn('Buscar actualizaciones', search, 'btn small', 'search'),
-        btn('Quitar base', removeBase, 'btn small ghost danger-text', 'remove'))));
+        S.update ? btn('Actualizar base', act(download), 'btn small', 'update') : btn('Buscar actualizaciones', act(search), 'btn small', 'search'),
+        btn('Quitar base', act(removeBase), 'btn small ghost danger-text', 'remove'))));
     kids.push(panel('Problemas ya usados',
       h('p', { class: 'sub', text: S.used ? `${fmt.count(S.used, 'problema usado', 'problemas usados')} en fichas anteriores. Con «No repetir» no vuelven a salir.` : 'Todavía no has guardado ninguna ficha.' }),
-      h('div', { class: 'row' }, btn('Reiniciar historial', clearHistory, 'btn small ghost', 'clear-history', { disabled: !S.used }))));
+      h('div', { class: 'row' }, btn('Reiniciar historial', act(clearHistory), 'btn small ghost', 'clear-history', { disabled: !S.used }))));
     return kids;
   }
   const stat = (k, v) => h('div', { class: 'stat' }, h('span', { class: 'stat-label', text: k }), h('b', { text: v }));
@@ -140,7 +142,7 @@
         h('span', null, 'Añadir página de soluciones', h('small', { text: 'Al final, aparte, para que el alumno no la vea al resolver.' }))),
       h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: f.noRepeat, 'data-k': 'norepeat', onchange: (e) => { f.noRepeat = e.target.checked; } }),
         h('span', null, 'No repetir problemas ya usados', h('small', { text: S.used ? `${fmt.count(S.used, 'usado', 'usados')} hasta ahora · se reinicia en «Base de problemas».` : 'Se apuntan al guardar cada ficha.' }))),
-      h('div', { class: 'row' }, btn(prev ? 'Otra selección' : 'Generar vista previa', generate, 'btn small', 'generate')));
+      h('div', { class: 'row' }, btn(prev ? 'Otra selección' : 'Generar vista previa', act(generate), 'btn small', 'generate')));
     setTimeout(themeHint);
     return p;
   }
@@ -164,7 +166,7 @@
       h('div', { class: 'panel-head' },
         h('h2', { text: `${fmt.count(prev.items.length, 'ejercicio', 'ejercicios')}` }),
         h('div', { class: 'row tight' },
-          btn('Guardar PDF', savePdf, 'btn small', 'pdf'))),
+          btn('Guardar PDF', act(savePdf), 'btn small', 'pdf'))),
       prev.shortage > 0 ? h('p', { class: 'warnbox', 'data-k': 'shortage' }, h('b', { text: `Solo hay ${prev.items.length} de ${prev.items.length + prev.shortage}. ` }),
         'No quedan más problemas con estos filtros' + (f.noRepeat ? ' sin repetir' : '') + '. Añade temas, amplía el nivel o reinicia el historial.') : null,
       h('div', { class: 'pgrid' }, prev.items.map((p) => h('figure', { class: 'pcard' },
@@ -191,16 +193,17 @@
   async function removeBase() {
     if (!(await ask({ title: '¿Quitar la base de problemas?', text: 'Se borra de este móvil. Las fichas ya guardadas no cambian y podrás volver a descargarla.', ok: 'Quitar base' }))) return;
     prev = null;
-    call(api.remove(), 'Base de problemas quitada.');
+    return call(api.remove(), 'Base de problemas quitada.');
   }
   async function clearHistory() {
     if (!(await ask({ title: '¿Reiniciar el historial?', text: 'Los problemas ya usados podrán volver a salir en fichas nuevas.', ok: 'Reiniciar', danger: false }))) return;
-    call(api.clearHistory(), 'Historial reiniciado.');
+    return call(api.clearHistory(), 'Historial reiniciado.');
   }
 
   // ---------- Arranque ----------
-  window.ejerciciosBack = () => { if (view === 'ficha') return false; view = 'ficha'; render(); $('viewTitle').focus(); return true; }; // «atrás»: Base → Nueva ficha
-  document.addEventListener('nav:select', (e) => { view = e.detail; render(); $('viewTitle').focus(); });
+  window.ejerciciosBack = () => { if (view === 'ficha') return false; view = 'ficha'; render(); viewIn($('view')); $('viewTitle').focus(); return true; }; // «atrás»: Base → Nueva ficha
+  document.addEventListener('nav:select', (e) => { view = e.detail; render(); viewIn($('view')); $('viewTitle').focus(); });
+
   api.onChange((s) => { S = s; render(); });
   Promise.resolve(api.students()).then((r) => { if (r && r.ok) { students = r.students; render(); } }).catch(() => {});
   call(api.state());

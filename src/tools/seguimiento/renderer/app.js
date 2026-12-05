@@ -10,7 +10,8 @@ const ICON_ADD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const ICON_PDF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
 
 export function startApp() {
-  const { h, notify, ask, form } = window.ChedexUI;
+  const { h, notify, ask, form, busy, viewIn } = window.ChedexUI;
+  const act = (fn) => (e) => busy(e.currentTarget, () => fn(e)); // botón ocupado mientras fn espera
   const api = window.seguimiento;
   const $ = (id) => document.getElementById(id);
   const RANGES = [[-1, 'Mensual'], [90, '3 meses'], [182, '6 meses'], [365, '1 año'], [0, 'Todo']];
@@ -171,7 +172,7 @@ export function startApp() {
     $('viewTitle').textContent = title;
     $('viewActions').replaceChildren(...actions);
   }
-  const refreshBtn = (label, ids, k, cls = 'btn small') => h('button', { class: cls, type: 'button', 'data-k': k, disabled: st.busy, text: st.busy ? 'Actualizando…' : label, onclick: () => refresh(ids) });
+  const refreshBtn = (label, ids, k, cls = 'btn small') => h('button', { class: cls + (st.busy ? ' is-busy' : ''), type: 'button', 'data-k': k, disabled: st.busy, 'aria-busy': st.busy ? 'true' : null, text: st.busy ? 'Actualizando…' : label, onclick: () => refresh(ids) });
 
   function stateCell(p) {
     if (!p.lichess) return h('td', { class: 'state' }, h('div', { class: 'row tight' }, h('span', { class: 'pill nouser', text: 'Sin usuario' }),
@@ -212,7 +213,7 @@ export function startApp() {
       const hist = p.cache && p.cache.history[st.perf];
       return h('tr', { 'data-id': p.id },
         h('td', { class: 'who-c' }, h('div', { class: 'who' },
-          h('div', { class: 'row tight' }, h('button', { class: 'link', type: 'button', 'data-k': 'open-' + p.id, text: p.name, onclick: () => { st.view = 'detail'; st.sel = p.id; render(); } }),
+          h('div', { class: 'row tight' }, h('button', { class: 'link', type: 'button', 'data-k': 'open-' + p.id, text: p.name, onclick: () => { st.view = 'detail'; st.sel = p.id; render(); viewIn($('view')); } }),
             h('span', { class: 'pill src' + (p.source === 'crm' ? ' crm' : ''), text: p.source === 'crm' ? 'CRM' : 'Manual' })),
           h('small', { text: p.lichess || '—' }))),
         h('td', { class: 'num elo-c' }, cur ? h('span', { class: 'elo' }, String(cur.rating), cur.prov ? h('span', { class: 'prov', title: 'Provisional: aún tiene pocas partidas', text: '?' }) : null)
@@ -250,7 +251,7 @@ export function startApp() {
     const hist = c && c.history[st.perf];
     const sm = c ? S.summary(hist, c.user.perfs[st.perf], effRange(), st.today) : null;
     setTop('Seguimiento · ' + (p.lichess || 'sin usuario'), p.name, [
-      h('button', { class: 'btn small ghost', type: 'button', 'data-k': 'back', text: '← Alumnos', onclick: () => { st.view = 'list'; render(); } }),
+      h('button', { class: 'btn small ghost', type: 'button', 'data-k': 'back', text: '← Alumnos', onclick: () => { st.view = 'list'; render(); viewIn($('view')); } }),
       c ? h('button', { class: 'btn small ghost', type: 'button', 'data-k': 'pdf', text: 'Informe PDF', onclick: () => pdf(p) }) : null,
       p.lichess ? refreshBtn('Actualizar', [p.id], 'refresh-one') : null,
     ].filter(Boolean));
@@ -289,7 +290,7 @@ export function startApp() {
         h('dt', { text: 'Datos' }), h('dd', { text: c ? ageText(c) : 'Sin actualizar' })),
       h('div', { class: 'row tight' },
         h('button', { class: 'mini-btn', type: 'button', 'data-k': 'edit-user', text: p.lichess ? 'Cambiar usuario' : 'Poner usuario', onclick: () => editUser(p) }),
-        p.source === 'manual' ? h('button', { class: 'mini-btn ghost danger-text', type: 'button', 'data-k': 'remove', text: 'Quitar', onclick: () => removeManual(p) }) : null),
+        p.source === 'manual' ? h('button', { class: 'mini-btn ghost danger-text', type: 'button', 'data-k': 'remove', text: 'Quitar', onclick: act(() => removeManual(p)) }) : null),
       h('p', { class: 'field-hint', text: 'El ELO sube y baja con cada partida: mira la tendencia de varios meses, no un día suelto.' }));
     out.push(h('div', { class: 'detail' }, main, h('div', { class: 'side-col' }, info, goalPanel(p))));
     return out;
@@ -341,7 +342,7 @@ export function startApp() {
     }
     kids.push(h('div', { class: 'row tight' },
       h('button', { class: 'mini-btn', type: 'button', 'data-k': 'goal-set', text: g ? 'Cambiar objetivo' : 'Poner objetivo', onclick: () => goalForm(p) }),
-      g ? h('button', { class: 'mini-btn ghost danger-text', type: 'button', 'data-k': 'goal-clear', text: 'Quitar', onclick: () => clearGoal(p) }) : null));
+      g ? h('button', { class: 'mini-btn ghost danger-text', type: 'button', 'data-k': 'goal-clear', text: 'Quitar', onclick: act(() => clearGoal(p)) }) : null));
     return h('section', { class: 'panel side-info goal-panel' }, kids);
   }
 
@@ -357,8 +358,9 @@ export function startApp() {
     tabs: [{ id: 'list', label: 'Alumnos', icon: ICON_LIST }],
     menu: [{ id: 'add', label: 'Añadir alumno', icon: ICON_ADD, onClick: addManual },
       { id: 'class-pdf', label: 'Informe de clase', icon: ICON_PDF, onClick: () => (st.people.some((p) => p.cache) ? classPdf() : notify('Aún no hay alumnos con datos. Actualiza primero.', 'error')) }],
-    onSelect: () => { st.view = 'list'; render(); $('main').scrollTop = 0; },
-    onBack: () => { if (st.view !== 'detail') return false; st.view = 'list'; render(); $('main').scrollTop = 0; return true; }, // «atrás»: ficha → lista
+    onSelect: () => { st.view = 'list'; render(); viewIn($('view')); $('main').scrollTop = 0; },
+    onBack: () => { if (st.view !== 'detail') return false; st.view = 'list'; render(); viewIn($('view')); $('main').scrollTop = 0; return true; },
+ // «atrás»: ficha → lista
   });
   nav.select('list');
   let resizeTimer;
