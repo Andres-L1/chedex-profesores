@@ -149,8 +149,12 @@
     root.append(tabs(t), h('div', { class: 'tabpanel', role: 'tabpanel', id: 'tabPanel', 'aria-labelledby': 'tab-' + ui.tab }, TABVIEWS[ui.tab](t, v)));
   }
 
+  const generating = new Set(); // guardia por torneo: los dos botones de generar comparten una sola ronda en curso
   async function generate(t) {
-    const r = await call(api.save({ op: 'generateRound', id: t.id }), null, true);
+    if (generating.has(t.id)) return;
+    generating.add(t.id);
+    let r;
+    try { r = await call(api.save({ op: 'generateRound', id: t.id }), null, true); } finally { generating.delete(t.id); }
     if (r.ok) { ui.notice = r.notice ? { id: t.id, round: r.round, text: r.notice } : null; ui.tab = 'rondas'; ui.round = r.round; ui.focus = `mesa-${r.round}-1`; render(); notify(`Ronda ${r.round} generada.`); return; }
     if (r.code === 'pendientes') {
       if (await choose({ title: 'Faltan resultados', text: r.error, options: [['ir', 'Ir a la primera mesa sin resultado']] })) {

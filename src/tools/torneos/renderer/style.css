@@ -167,6 +167,7 @@ details.more summary:focus-visible { outline: 2px solid var(--orange); outline-o
 /* Los avisos van donde dice tool.css. Mientras hay alguno, la app deja libre una franja inferior de su altura (--toasts-h, desde app.js):
    así ningún botón queda debajo, se desplace como se desplace la página. */
 .app { box-sizing: border-box; padding-bottom: var(--toasts-h, 0px); }
+.toasts .toast:nth-last-child(n+3) { display: none; } /* solo los 2 más recientes: la franja reservada no crece sin límite */
 
 /* Importar alumnos del CRM */
 .crm-dlg [data-k="crm-search"] { width: 100%; margin-bottom: 10px; }
