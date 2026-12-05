@@ -76,6 +76,9 @@ export function setupTabs(doc) {
 }
 
 if (typeof document !== 'undefined' && document.getElementById('tools')) {
+  // window.ChedexUI (ask) para las confirmaciones del Perfil. import() y no import: ui.js usa window al cargarse y las pruebas
+  // importan este archivo en Node; esbuild lo empaqueta igual en el mismo bundle.
+  import('../shared/ui.js');
   document.getElementById('tools').replaceChildren(...TOOLS.map(card));
   setupTabs(document);
   setupApp(undefined, () => backFromProfile(document)); // en Herramientas, «atrás» con todo cerrado cierra la app
@@ -88,9 +91,10 @@ if (typeof document !== 'undefined' && document.getElementById('tools')) {
 // La contraseña solo vive en el campo y se borra tras cada acción. Devuelve una promesa que se cumple al leer el código.
 const describe = describeBackup;
 // openUrl: enlace externo como en CRM (Capacitor abre en el navegador del sistema lo que no es de la app).
-// pollMs/pairMs solo cambian en las pruebas.
+// confirm({ title, text, ok, danger }) → promesa de sí/no: el diálogo propio de ChedexUI (Esc o Cancelar = no).
+// confirm, pollMs y pairMs solo cambian en las pruebas.
 export function setupProfile(doc, {
-  cloud, storage, confirm = (m) => globalThis.confirm(m), openUrl = (u) => { globalThis.location.href = u; },
+  cloud, storage, confirm = (o) => globalThis.ChedexUI.ask(o), openUrl = (u) => { globalThis.location.href = u; },
   pollMs = 3000, pairMs = 600000,
 }) {
   const $ = (id) => doc.getElementById(id);
@@ -122,13 +126,18 @@ export function setupProfile(doc, {
     gate();
   };
   // Ejecuta una acción con los botones bloqueados; los errores se muestran tal cual (ya vienen en español).
-  const run = async (busy, fn, out = say) => {
+  // el: botón pulsado, que muestra el indicador de ocupado (.is-busy de theme.css) mientras dura.
+  const run = async (busy, fn, out = say, el = null) => {
     gate(true);
+    if (el) { el.classList.add('is-busy'); el.setAttribute('aria-busy', 'true'); }
     out(busy);
     try { await fn(); } catch (e) {
       out(e.message || 'Algo ha fallado.', true);
       if (e.code === 'BAD_TOKEN') sayLink('Este código ya no vale. Desvincúlalo y vincula uno nuevo de chedex.app/copia.', true);
-    } finally { gate(); }
+    } finally {
+      gate();
+      if (el) { el.classList.remove('is-busy'); el.removeAttribute('aria-busy'); }
+    }
   };
   // Nombre de Lichess del código; si no llega (servidor antiguo, sin red, código del launcher sin acceso) se queda el título.
   const loadName = () => cloud.account().then((a) => { if (linked && a) $('pTitle').textContent = '@' + a.username; });
@@ -202,17 +211,17 @@ export function setupProfile(doc, {
       showLink(await cloud.getToken());
       sayLink('Código vinculado.');
       await Promise.all([loadName(), refresh()]);
-    }, sayLink);
+    }, sayLink, $('pLink'));
   });
 
-  $('pUnlink').addEventListener('click', () => {
-    if (!confirm('¿Desvincular el código? Solo se borra de este móvil; tus datos y tu copia de la nube no cambian.')) return;
+  $('pUnlink').addEventListener('click', async () => {
+    if (!(await confirm({ title: '¿Desvincular el código?', text: 'Solo se borra de este móvil; tus datos y tu copia de la nube no cambian.', ok: 'Desvincular', danger: false }))) return;
     return run('Desvinculando…', async () => {
       await storage.remove(TOKEN_FILE);
       showLink('');
       say('');
       sayLink('Código desvinculado.');
-    }, sayLink);
+    }, sayLink, $('pUnlink'));
   });
 
   $('cloudUp').addEventListener('click', () => run('Cifrando y subiendo la copia…', async () => {
@@ -223,13 +232,13 @@ export function setupProfile(doc, {
     try { res = await cloud.upload(password, opts); } catch (e) {
       if (e.code === 'MISMATCH') $('cloudRepeatRow').hidden = false;
       if (!['OTHER_PASSWORD', 'REPLACE'].includes(e.code)) throw e;
-      if (!confirm(e.message)) { say('Subida cancelada. La copia de la nube no ha cambiado.'); return; }
+      if (!(await confirm({ title: '¿Sustituir la copia de la nube?', text: e.message, ok: 'Sustituir' }))) { say('Subida cancelada. La copia de la nube no ha cambiado.'); return; }
       res = await cloud.upload(password, { ...opts, replace: true });
     }
     clearPass();
     showMeta({ ...res, device: 'android' });
     say('Copia subida y cifrada.');
-  }));
+  }, say, $('cloudUp')));
 
   $('cloudDown').addEventListener('click', () => run('Buscando la copia de la nube…', async () => {
     showConfirm(false);
@@ -240,7 +249,7 @@ export function setupProfile(doc, {
     $('cloudConfirmText').textContent = `Copia del ${describe(r)}. Sustituirá CRM, Torneos y Seguimiento de este móvil; antes se guarda una copia local de lo actual.`;
     showConfirm(true);
     say('');
-  }));
+  }, say, $('cloudDown')));
 
   $('cloudReplace').addEventListener('click', () => run('Descifrando y restaurando…', async () => {
     if (!remote) return;
@@ -248,13 +257,14 @@ export function setupProfile(doc, {
     showConfirm(false);
     clearPass();
     say('Datos restaurados desde la nube.');
-  }));
+  }, say, $('cloudReplace')));
   $('cloudCancel').addEventListener('click', () => { showConfirm(false); say(''); });
 
-  $('cloudDelete').addEventListener('click', () => {
-    if (!confirm('¿Borrar la copia de la nube (la actual y la anterior)? No se puede deshacer. Los datos de este móvil no cambian.')) return;
-    return run('Borrando la copia de la nube…', async () => { await cloud.removeRemote(); showConfirm(false); showMeta(null); say('Copia de la nube borrada.'); });
+  $('cloudDelete').addEventListener('click', async () => {
+    if (!(await confirm({ title: '¿Borrar la copia de la nube?', text: 'Se borran la actual y la anterior. No se puede deshacer. Los datos de este móvil no cambian.', ok: 'Borrar copia' }))) return;
+    return run('Borrando la copia de la nube…', async () => { await cloud.removeRemote(); showConfirm(false); showMeta(null); say('Copia de la nube borrada.'); }, say, $('cloudDelete'));
   });
+
 
   showLink('');
   return cloud.getToken().then((t) => { showLink(t); if (t) return Promise.all([loadName(), refresh()]); }, () => {});

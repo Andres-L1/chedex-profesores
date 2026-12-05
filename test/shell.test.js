@@ -243,3 +243,31 @@ test('generar código: Cancelar para el sondeo; los 10 min también lo paran', a
   await flush();
   assert.equal(srv2.claimed, m);
 });
+
+test('confirmaciones como ChedexUI.ask (promesa con título) y botón ocupado mientras dura la acción', async () => {
+  const asked = [];
+  let release;
+  const fetch = async (url, init = {}) => {
+    if (init.method !== 'DELETE') return NO_BACKUP();
+    await new Promise((r) => { release = r; });
+    return new Response('{}');
+  };
+  const { document, $, ready } = page({ token: TOKEN, fetch, confirm: async (o) => { asked.push(o); return asked.length > 1; } });
+  await ready;
+  click(document, $('cloudDelete'));
+  await flush();
+  assert.equal(asked[0].title, '¿Borrar la copia de la nube?');
+  assert.equal(release, undefined, 'cancelado (promesa a false): no borra nada');
+  assert.equal($('cloudDelete').classList.contains('is-busy'), false);
+  click(document, $('cloudDelete'));
+  await flush();
+  assert.ok($('cloudDelete').classList.contains('is-busy'), 'indicador en el botón pulsado');
+  assert.equal($('cloudDelete').getAttribute('aria-busy'), 'true');
+  assert.equal($('cloudDelete').disabled, true);
+  release();
+  await flush();
+  assert.equal($('cloudDelete').classList.contains('is-busy'), false);
+  assert.equal($('cloudDelete').getAttribute('aria-busy'), null);
+  assert.equal($('cloudDelete').disabled, false);
+  assert.equal($('cloudMsg').textContent, 'Copia de la nube borrada.');
+});
