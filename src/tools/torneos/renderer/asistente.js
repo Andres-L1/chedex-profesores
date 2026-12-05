@@ -1,7 +1,7 @@
 // Torneos: asistente de creación (y edición) de torneos. Cuelga del contexto común window.TorneosApp (app.js).
 (function () {
   const A = window.TorneosApp;
-  const { T, h, fmt, notify, ask, $, ui, btn, isKO, paceText, save, go, render, setTitle, deleteTournament } = A;
+  const { T, h, fmt, notify, ask, busy, $, ui, btn, isKO, paceText, save, go, render, setTitle, deleteTournament } = A;
   let wz = null; // asistente: { step, v, editId }
 
   const STEPS = ['Nombre', 'Cuándo y dónde', 'Cómo jugáis', 'Cuánto dura'];
@@ -209,7 +209,8 @@
       h('button', { type: 'button', 'data-k': 'wz-s' + i, disabled: i > wz.step && !wz.editId, 'aria-current': i === wz.step ? 'step' : null, onclick: () => { if (i < wz.step || wz.editId) { wz.step = i; render(); } } },
         h('i', { text: i < wz.step ? '✓' : String(i + 1), 'aria-hidden': 'true' }), h('span', { text: s })))));
     const body = [step1, step2, step3, step4][wz.step](wz.v);
-    const f = h('form', { class: 'panel wz-form', novalidate: true, onsubmit: (e) => { e.preventDefault(); wizardNext(); } },
+    const f = h('form', { class: 'panel wz-form', novalidate: true, onsubmit: (e) => { e.preventDefault(); busy(e.currentTarget.querySelector('[data-k="wz-next"]'), wizardNext); } },
+
       steps,
       h('h2', { class: 'wz-step', tabIndex: -1, 'data-k': 'wz-step-title', text: `${wz.step + 1}. ${STEPS[wz.step]}` }),
       body,

@@ -3,7 +3,7 @@
 // Los datos del usuario se insertan siempre como texto (ChedexUI.h nunca usa innerHTML).
 (function () {
   const T = window.TorneosLogic;
-  const { h, add, fmt, notify, modal, ask, choose, form } = window.ChedexUI;
+  const { h, add, fmt, notify, modal, ask, choose, form, busy, viewIn } = window.ChedexUI;
   const $ = (id) => document.getElementById(id);
   const api = window.torneos;
   // Franja libre bajo la app mientras haya avisos (ver .app en style.css): los avisos nunca tapan botones.
@@ -28,6 +28,8 @@
   const whereText = (t) => (t.when.mode === 'online' ? ['En línea', t.when.platform].filter(Boolean).join(' · ') : t.when.place || 'Lugar por decidir');
   const paceText = (p) => `${T.PACES[p.preset].label} · ${p.minutes} min + ${p.increment} s`;
   const roundLabel = (t) => (t.format === 'suizo' ? `Ronda ${t.rounds.length} de ${t.roundsPlan.total}` : t.rounds.length ? `Ronda ${t.rounds.length}` : 'Sin empezar');
+  // act(fn): el botón pulsado queda ocupado (ChedexUI.busy) mientras fn espera; una segunda pulsación no repite la operación.
+  const act = (fn) => (e) => busy(e.currentTarget, () => fn(e));
   const btn = (text, onclick, cls = 'btn small', k, extra) => h('button', { class: cls, type: 'button', text, onclick, 'data-k': k, ...extra });
   const empty = (text, ...kids) => h('div', { class: 'empty' }, h('p', { text }), kids);
   const panel = (title, ...kids) => h('section', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h2', { text: title })), kids);
@@ -63,6 +65,7 @@
     $('view').className = 'view v-' + view;
     VIEWS[view]($('view'), $('viewActions'));
     main.scrollTop = top;
+    if (fresh) viewIn($('view'));
     if (fresh && !key.startsWith('mesa-')) $('viewTitle').focus({ preventScroll: true });
     else if (key && !(document.activeElement && document.activeElement.closest('dialog'))) {
       const el = document.querySelector(`[data-k="${CSS.escape(key)}"]`);
@@ -82,7 +85,7 @@
         h('span', { class: 'tfacts' },
           h('span', { text: T.FORMATS[t.format][0] }), h('span', { text: fmt.count(active, 'jugador', 'jugadores') }), h('span', { text: roundLabel(t) }),
           v.pending ? h('span', { class: 'warn', text: fmt.count(v.pending, 'resultado pendiente', 'resultados pendientes') }) : null)),
-      btn('Borrar', () => deleteTournament(t), 'mini-btn ghost danger-text tcard-del', 'del-' + t.id, { 'aria-label': `Borrar el torneo ${t.name}` }));
+      btn('Borrar', act(() => deleteTournament(t)), 'mini-btn ghost danger-text tcard-del', 'del-' + t.id, { 'aria-label': `Borrar el torneo ${t.name}` }));
   }
   function inicio(root, actions) {
     setTitle('Mis torneos', fmt.long(S.today));
@@ -106,7 +109,7 @@
   function tabs(t) {
     const list = TABS.filter(([k]) => k !== 'cuadro' || isKO(t));
     if (!list.some(([k]) => k === ui.tab)) ui.tab = 'jugadores';
-    const pick = (k, focus) => { ui.tab = k; if (focus) ui.focus = 'tab-' + k; render(); };
+    const pick = (k, focus) => { ui.tab = k; if (focus) ui.focus = 'tab-' + k; render(); viewIn($('tabPanel')); };
     return h('div', {
       class: 'tabs', role: 'tablist', 'aria-label': 'Secciones del torneo',
       onkeydown: (e) => {
@@ -132,10 +135,10 @@
     actions.append(...[
       btn('‹ Mis torneos', () => go('inicio'), 'btn small ghost', 'act-back'),
       btn('Editar datos', () => A.editWizard(t), 'btn small ghost', 'act-edit'),
-      btn('Borrar', () => deleteTournament(t), 'btn small ghost danger-text', 'act-del'),
-      closed ? btn('Reabrir', () => save({ op: 'reopen', id: t.id }, 'Torneo reabierto.'), 'btn small ghost', 'act-reopen')
-        : btn('Generar ronda', () => generate(t), 'btn small', 'act-gen', { disabled: t.format === 'suizo' && t.rounds.length >= t.roundsPlan.total ? true : null }),
-      !closed && t.rounds.length ? btn('Cerrar torneo', () => closeT(t), 'btn small ghost', 'act-close') : null].filter(Boolean)); // append(null) pintaría «null»
+      btn('Borrar', act(() => deleteTournament(t)), 'btn small ghost danger-text', 'act-del'),
+      closed ? btn('Reabrir', act(() => save({ op: 'reopen', id: t.id }, 'Torneo reabierto.')), 'btn small ghost', 'act-reopen')
+        : btn('Generar ronda', act(() => generate(t)), 'btn small', 'act-gen', { disabled: t.format === 'suizo' && t.rounds.length >= t.roundsPlan.total ? true : null }),
+      !closed && t.rounds.length ? btn('Cerrar torneo', act(() => closeT(t)), 'btn small ghost', 'act-close') : null].filter(Boolean)); // append(null) pintaría «null»
     const active = t.players.filter((p) => p.active).length;
     root.append(h('div', { class: 'stats' },
       h('div', { class: 'stat' }, h('span', { class: 'stat-label', text: 'Jugadores' }), h('b', { text: String(active) }), h('small', { text: t.capacity ? `de ${t.capacity} plazas` : t.players.length > active ? `${t.players.length - active} retirados` : 'activos' })),
@@ -172,7 +175,8 @@
   const A = window.TorneosApp = {
     // «atrás» de Android: cualquier vista distinta de la lista vuelve a «Mis torneos». false si ya está en ella.
     goBack: () => { if (!S || view === 'inicio') return false; A.clearWizard?.(); go('inicio'); return true; },
-    T, h, add, fmt, notify, modal, ask, choose, form, $, api, ui, get S() { return S; },
+    T, h, add, fmt, notify, modal, ask, choose, form, busy, act, $,
+ api, ui, get S() { return S; },
     STATUS, RES_SHORT, KEYS, pts, tb, cur, vw, names, isKO, whenText, whereText, paceText, roundLabel, btn, empty, panel,
     call, save, go, render, setTitle, deleteTournament, generate, closeT, TABVIEWS, VIEWS,
   };

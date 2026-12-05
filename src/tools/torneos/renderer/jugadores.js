@@ -1,7 +1,7 @@
 // Torneos: pestaña Jugadores (altas, lista pegada, alumnos del CRM, edición y descansos). Cuelga del contexto común window.TorneosApp (app.js).
 (function () {
   const A = window.TorneosApp;
-  const { T, h, add, fmt, notify, modal, ask, form, api, ui, btn, empty, cur, call, save, render } = A;
+  const { T, h, add, fmt, notify, modal, ask, form, busy, act, api, ui, btn, empty, cur, call, save, render } = A;
 
   // ----- Jugadores -----
   function jugadores(t) {
@@ -18,7 +18,9 @@
         onsubmit: async (e) => {
           e.preventDefault(); msg.textContent = '';
           if (!name.value.trim()) { msg.textContent = 'Escribe el nombre del jugador.'; name.focus(); return; }
-          const r = await save({ op: 'addPlayer', id: t.id, item: { name: name.value, rating: rating.value, fideId: fide.value } }, null, true);
+          // Ocupado mientras guarda: Intro o un doble toque no añaden al jugador dos veces.
+          const r = await busy(e.currentTarget.querySelector('[data-k="np-add"]'), () => save({ op: 'addPlayer', id: t.id, item: { name: name.value, rating: rating.value, fideId: fide.value } }, null, true));
+          if (!r) return;
           if (!r.ok) { msg.textContent = r.error; name.focus(); return; }
           ui.focus = 'np-name'; render(); notify('Jugador añadido.');
         },
@@ -54,11 +56,12 @@
           h('td', { class: 'acts' }, closed ? null : [
             btn('Editar', () => editPlayer(t, p), 'mini-btn', 'pe-' + p.id, { 'aria-label': `Editar a ${p.name}` }),
             futureRounds.length && p.active ? btn('Descansos', () => byes(t, p, futureRounds), 'mini-btn ghost', 'pb-' + p.id, { 'aria-label': `Descansos solicitados de ${p.name}` }) : null,
-            btn(p.active ? 'Retirar' : 'Reincorporar', () => save({ op: 'setActive', id: t.id, playerId: p.id, active: !p.active }, p.active ? `${p.name} queda retirado: no se le emparejará más.` : `${p.name} vuelve al torneo.`),
+            btn(p.active ? 'Retirar' : 'Reincorporar', act(() => save({ op: 'setActive', id: t.id, playerId: p.id, active: !p.active }, p.active ? `${p.name} queda retirado: no se le emparejará más.` : `${p.name} vuelve al torneo.`)),
               'mini-btn ghost', 'pa-' + p.id, { 'aria-label': `${p.active ? 'Retirar' : 'Reincorporar'} a ${p.name}` }),
-            playedIds.has(p.id) ? null : btn('Borrar', async () => {
-              if (await ask({ title: `¿Borrar a ${p.name}?`, text: 'Se quita de la lista. No ha jugado ninguna ronda, así que no afecta a los resultados.' })) save({ op: 'removePlayer', id: t.id, playerId: p.id }, 'Jugador borrado.');
-            }, 'mini-btn ghost danger-text', 'pd-' + p.id, { 'aria-label': `Borrar a ${p.name}` }),
+            playedIds.has(p.id) ? null : btn('Borrar', act(async () => {
+              if (await ask({ title: `¿Borrar a ${p.name}?`, text: 'Se quita de la lista. No ha jugado ninguna ronda, así que no afecta a los resultados.' })) await save({ op: 'removePlayer', id: t.id, playerId: p.id }, 'Jugador borrado.');
+            }), 'mini-btn ghost danger-text',
+ 'pd-' + p.id, { 'aria-label': `Borrar a ${p.name}` }),
           ])))))),
       h('p', { class: 'note-info', text: 'Puede haber nombres de menores: comparte los PDF y las copias solo con quien deba verlos.' })));
     return out;
