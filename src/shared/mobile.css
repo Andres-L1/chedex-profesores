@@ -24,6 +24,20 @@ input[type=range] { height: 44px; }
 input[type=range]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10px; }
 input[type=checkbox], input[type=radio] { width: 22px; height: 22px; }
 .btn:hover { transform: none; } /* sin hover en táctil: evita que el botón se quede «levantado» */
+/* Botones pequeños: área de toque de al menos 44 × 44 con un ::before transparente centrado, sin cambiar su aspecto
+   (::after es el indicador de .is-busy). min-height 32 + 6 px por lado: no invade botones vecinos separados 6 px. */
+:where(.mini-btn, .icon-btn, .add-day, .chip-btn, .tstat) { position: relative; }
+:is(.mini-btn, .icon-btn, .add-day, .chip-btn, .tstat)::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%);
+}
+.mini-btn { min-height: 32px; }
+/* Mes de la agenda (celdas de ~46 px): el «+» crece solo hacia su número y el borde de la celda; no tapa clases ni celdas vecinas. */
+.month .add-day::before { left: auto; right: -3px; top: -4px; width: 40px; height: calc(100% + 5px); transform: none; }
+/* Respuesta al pulsar en filas y tarjetas (los botones pequeños la tienen en tool.css). */
+:is(.srow, .wcard-main):active { background-color: rgba(238,123,48,.12); }
+:is(button.stat, .tcard):active { transform: scale(.98); border-color: var(--orange); }
+.mnav-tab:active .mnav-ico, .mnav-item:active .mnav-ico { background: rgba(238,123,48,.16); }
+
 
 /* Diálogos (ui.js) dentro de la pantalla y por encima del teclado. */
 dialog { max-width: calc(100vw - 24px); max-height: calc(100dvh - var(--sat) - var(--sab) - 24px); overflow-y: auto; }

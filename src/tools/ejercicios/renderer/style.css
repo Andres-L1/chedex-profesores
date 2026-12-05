@@ -66,5 +66,4 @@
 .tchip, .level { min-height: 44px; }
 .seg button { min-height: 44px; min-width: 44px; }
 .pgrid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-.toasts { left: 12px; right: 12px; bottom: calc(var(--mnav-h) + var(--sab) + 12px); max-width: none; }
 .foot-note { margin-top: 18px; text-align: center; }

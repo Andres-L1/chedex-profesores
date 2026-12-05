@@ -60,6 +60,10 @@ h2, h3 { margin: 0; letter-spacing: -.02em; }
 .seg.small button { padding: 5px 10px; font-size: 12.5px; }
 /* Respuesta al pulsar, visible también en táctil (mobile.css quita el resaltado del sistema). */
 :is(.mini-btn, .icon-btn, .chip, .x, .seg button, .tabs [role=tab]):active:not(:disabled) { background-color: rgba(238,123,48,.16); transform: scale(.96); }
+/* .icon-btn tiene ancho fijo: ocupado, el indicador sustituye al icono en el centro en vez de ir al lado. */
+.icon-btn.is-busy { position: relative; color: transparent; }
+.icon-btn.is-busy::after { position: absolute; inset: 0; margin: auto; color: var(--text); }
+
 
 /* ---------- Campos ---------- */
 input:not([type=checkbox]):not([type=radio]), textarea {

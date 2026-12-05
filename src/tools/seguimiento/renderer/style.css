@@ -78,7 +78,6 @@
 /* ---------- Móvil (sin barra lateral: mountNav pone la barra inferior) ---------- */
 .main { height: 100%; padding: 18px 16px 28px; }
 .top h1 { font-size: 28px; }
-.toasts { left: 16px; right: 16px; bottom: calc(var(--mnav-h) + var(--sab) + 12px); max-width: none; }
 .mini-btn { min-height: 40px; padding: 8px 12px; }
 .seg { max-width: 100%; }
 .seg button { min-height: 38px; }

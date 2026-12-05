@@ -173,7 +173,6 @@
 .task { flex-direction: column; }
 .tbl { display: block; overflow-x: auto; white-space: nowrap; }
 .tbl .note { white-space: normal; min-width: 140px; }
-.toasts { left: 12px; right: 12px; bottom: calc(var(--mnav-h) + var(--sab) + 12px); max-width: none; }
 .lrow { grid-template-columns: 92px minmax(0, 1fr) auto; }
 .lrow .acts { grid-column: 1 / -1; justify-content: flex-start; }
 .note-form input[type=date] { width: 100%; }
