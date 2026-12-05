@@ -1,14 +1,14 @@
 // CRM · interfaz: plan de estudio (pestañas de la ficha, plan del alumno y editor de planes). Se carga después de app.js y usa su contexto (window.CrmApp): S y view siempre como C.S / C.view.
 (function () {
   const C = window.CrmApp;
-  const { L, h, fmt, notify, ask, form, api, ui, KIND, TSTATUS, TNEXT, VIEWS, ix, nameOf, call, save, go, render, btn, panel, empty, studentLink, studentOptions } = C;
+  const { L, h, fmt, notify, ask, form, act, viewIn, api, ui, KIND, TSTATUS, TNEXT, VIEWS, ix, nameOf, call, save, go, render, btn, panel, empty, studentLink, studentOptions } = C;
 
   // ---------- Plan de estudio (v1.5.2) ----------
   // Pestañas de la ficha (patrón WAI-ARIA: flechas, Inicio y Fin cambian de pestaña).
   function fichaTabs(s) {
     const TABS = [['ficha', 'Ficha'], ['plan', s.plan ? `Plan · ${L.planProgress(s.plan).pct} %` : 'Plan']];
     const pick = (k, focus) => {
-      ui.alumnos.tab = k; render();
+      ui.alumnos.tab = k; render(); viewIn(document.getElementById('fichaPanel'));
       if (focus) { const t = document.querySelector(`[data-k="tab-${k}"]`); if (t) t.focus(); }
     };
     return h('div', {
@@ -49,7 +49,7 @@
           type: 'button', class: 'tstat st-' + t.status.replace(' ', '-'), text: TSTATUS[t.status], 'data-k': 'ts-' + t.id,
           'aria-label': `${t.title}: ${TSTATUS[t.status].toLowerCase()}. Pulsa para marcar como ${TSTATUS[TNEXT[t.status]].toLowerCase()}`,
           title: `Pulsa para marcar como ${TSTATUS[TNEXT[t.status]].toLowerCase()}`,
-          onclick: () => setTopic(s, t, { status: TNEXT[t.status] }, `«${t.title}»: ${TSTATUS[TNEXT[t.status]].toLowerCase()}.`),
+          onclick: act(() => setTopic(s, t, { status: TNEXT[t.status] }, `«${t.title}»: ${TSTATUS[TNEXT[t.status]].toLowerCase()}.`)),
         }),
         h('div', { class: 'topic-main' },
           h('b', { text: t.title }),
@@ -67,11 +67,11 @@
       h('section', { class: 'panel' },
         h('header', { class: 'panel-head' }, h('h2', { text: s.plan.name }),
           h('div', { class: 'row tight' },
-            fresh.length ? btn(`Añadir los temas nuevos del plan (${fresh.length})`, () => planOp(s, { op: 'addNewTopics' }, `${fmt.count(fresh.length, 'tema añadido', 'temas añadidos')}.`), 'mini-btn', 'pl-fresh') : null,
+            fresh.length ? btn(`Añadir los temas nuevos del plan (${fresh.length})`, act(() => planOp(s, { op: 'addNewTopics' }, `${fmt.count(fresh.length, 'tema añadido', 'temas añadidos')}.`)), 'mini-btn', 'pl-fresh') : null,
             btn('PDF de progreso', () => planPdf(s), 'mini-btn', 'pl-pdf'),
             plans.length ? btn('Cambiar plan', () => assignPlan({ studentId: s.id }), 'mini-btn ghost', 'pl-change') : null,
-            btn('Quitar plan', async () => (await ask({ title: '¿Quitar el plan?', text: `${s.name} dejará de tener «${s.plan.name}» y se perderán el estado y las notas de sus ${fmt.count(pr.total, 'tema', 'temas')}. No se puede deshacer (salvo restableciendo una copia).`, ok: 'Quitar' }))
-              && save({ kind: 'students', op: 'upsert', item: { id: s.id, plan: null } }, 'Plan quitado.'), 'mini-btn ghost danger-text', 'pl-remove'))),
+            btn('Quitar plan', act(async () => (await ask({ title: '¿Quitar el plan?', text: `${s.name} dejará de tener «${s.plan.name}» y se perderán el estado y las notas de sus ${fmt.count(pr.total, 'tema', 'temas')}. No se puede deshacer (salvo restableciendo una copia).`, ok: 'Quitar' }))
+              && save({ kind: 'students', op: 'upsert', item: { id: s.id, plan: null } }, 'Plan quitado.')), 'mini-btn ghost danger-text', 'pl-remove'))),
         h('p', { class: 'sub', text: countText(pr) }), pbar(pr),
         next ? h('p', { class: 'sub' }, 'Próximo tema: ', h('b', { text: next.title }), ` (${next.block})`) : h('p', { class: 'sub', text: 'Todos los temas dominados.' }),
         orphan ? h('p', { class: 'note-info', text: 'El plan general del que salió ya no existe; la copia del alumno se conserva.' }) : null,
@@ -195,7 +195,8 @@
     if (j < 0 || j >= same.length) return;
     const a = p.topics.indexOf(t), b = p.topics.indexOf(same[j]), topics = p.topics.slice();
     [topics[a], topics[b]] = [topics[b], topics[a]];
-    savePlan({ id: p.id, topics });
+    return savePlan({ id: p.id, topics });
+
   }
   function planDetail(p) {
     const users = ix().sorted.filter((s) => s.plan && s.plan.planId === p.id);
@@ -208,17 +209,17 @@
           btn('Asignar a un alumno', () => assignPlan({ planId: p.id }), 'mini-btn', 'pd-assign'),
           btn('Añadir tema', () => editTopic(p, null), 'mini-btn', 'pd-topic'),
           btn('Editar nombre y nivel', () => editPlanInfo(p), 'mini-btn ghost', 'pd-edit'),
-          btn('Duplicar', async () => { const r = await savePlan({ ...p, id: undefined, name: `${p.name} (copia)`.slice(0, 120) }, 'Plan duplicado.'); if (r.ok) { ui.planes.sel = r.id; render(); } }, 'mini-btn ghost', 'pd-dup'),
-          btn('Borrar', async () => {
+          btn('Duplicar', act(async () => { const r = await savePlan({ ...p, id: undefined, name: `${p.name} (copia)`.slice(0, 120) }, 'Plan duplicado.'); if (r.ok) { ui.planes.sel = r.id; render(); } }), 'mini-btn ghost', 'pd-dup'),
+          btn('Borrar', act(async () => {
             if (!(await ask({ title: `¿Borrar el plan «${p.name}»?`, text: users.length ? `${fmt.count(users.length, 'alumno lo tiene asignado y conserva', 'alumnos lo tienen asignado y conservan')} su copia y su progreso.` : 'Ningún alumno lo tiene asignado.' }))) return;
             await save({ kind: 'plans', op: 'delete', id: p.id }, 'Plan borrado.');
-          }, 'mini-btn ghost danger-text', 'pd-del'))),
+          }), 'mini-btn ghost danger-text', 'pd-del'))),
       panel(`Alumnos con este plan (${users.length})`, null,
         users.length ? h('ul', { class: 'ptopics' }, users.map((s) => {
           const fresh = L.newPlanTopics(C.S.data, s).length;
           return h('li', { class: 'ptopic' },
             h('span', {}, studentLink(s.id), h('small', { class: 'muted', text: ` · ${countText(L.planProgress(s.plan))}${fresh ? ` · ${fmt.count(fresh, 'tema nuevo', 'temas nuevos')} sin añadir` : ''}` })),
-            h('span', { class: 'acts' }, fresh ? btn('Añadir temas nuevos', () => planOp(s, { op: 'addNewTopics' }, `${fmt.count(fresh, 'tema añadido', 'temas añadidos')} a ${s.name}.`), 'mini-btn', 'pf-' + s.id) : null,
+            h('span', { class: 'acts' }, fresh ? btn('Añadir temas nuevos', act(() => planOp(s, { op: 'addNewTopics' }, `${fmt.count(fresh, 'tema añadido', 'temas añadidos')} a ${s.name}.`)), 'mini-btn', 'pf-' + s.id) : null,
               btn('Ver plan', () => go('alumnos', { sel: s.id, q: '', tab: 'plan' }), 'mini-btn ghost', 'pv-' + s.id)));
         })) : empty('Ningún alumno tiene este plan.', btn('Asignar a un alumno', () => assignPlan({ planId: p.id }), 'mini-btn', 'pd-assign2'))),
       blocks.length ? blocks.map((b) => panel(`${b.block} (${b.total})`, btn('Añadir tema', () => editTopic(p, null, b.block), 'mini-btn ghost', 'pb-' + b.block),
@@ -227,8 +228,9 @@
           return h('li', { class: 'ptopic' },
             h('span', { class: 'topic-main' }, h('b', { text: t.title }), t.description ? h('small', { text: t.description }) : null),
             h('span', { class: 'acts' },
-              h('button', { type: 'button', class: 'icon-btn', text: '↑', disabled: i === 0, 'aria-label': `Subir «${t.title}»`, 'data-k': 'up-' + t.id, onclick: () => moveTopic(p, t, -1) }),
-              h('button', { type: 'button', class: 'icon-btn', text: '↓', disabled: i === b.topics.length - 1, 'aria-label': `Bajar «${t.title}»`, 'data-k': 'dn-' + t.id, onclick: () => moveTopic(p, t, 1) }),
+              h('button', { type: 'button', class: 'icon-btn', text: '↑', disabled: i === 0, 'aria-label': `Subir «${t.title}»`, 'data-k': 'up-' + t.id, onclick: act(() => moveTopic(p, t, -1)) }),
+              h('button', { type: 'button', class: 'icon-btn', text: '↓', disabled: i === b.topics.length - 1, 'aria-label': `Bajar «${t.title}»`, 'data-k': 'dn-' + t.id, onclick: act(() => moveTopic(p, t, 1)) }),
+
               btn('Editar', () => editTopic(p, t), 'mini-btn ghost', 'pe-' + t.id)));
         }))))
         : empty('El plan no tiene temas. Añade el primero.', btn('Añadir tema', () => editTopic(p, null), 'btn small', 'pd-topic2')));

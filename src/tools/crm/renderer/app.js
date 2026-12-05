@@ -2,7 +2,7 @@
 // Móvil: la barra lateral de Cue es ahora la barra inferior de entry.js (mountNav, C.nav); el resto como en Cue.
 (function () {
   const L = window.CrmLogic;
-  const { h, add, fmt, norm, notify, ask, choose, form } = window.ChedexUI;
+  const { h, add, fmt, norm, notify, ask, choose, form, busy, viewIn } = window.ChedexUI;
   const $ = (id) => document.getElementById(id);
   const api = window.crm;
 
@@ -60,6 +60,8 @@
     return r;
   }
   const save = (m, okMsg, quiet) => call(api.save(m), okMsg, quiet);
+  // act(fn): manejador de clic que deja ocupado el botón pulsado (ChedexUI.busy) mientras fn espera al núcleo.
+  const act = (fn) => (e) => busy(e.currentTarget, () => fn(e));
   const remove = async (kind, id, title, text) => (await ask({ title, text })) && (await save({ kind, op: 'delete', id }, 'Borrado.')).ok;
 
   // ---------- Render ----------
@@ -84,6 +86,7 @@
     $('view').className = 'view v-' + view;
     VIEWS[view]($('view'), $('viewActions'));
     main.scrollTop = top;
+    if (fresh) viewIn($('view'));
     if (fresh) $('viewTitle').focus({ preventScroll: true });
     else if (key && !document.activeElement.closest('dialog')) {
       const el = document.querySelector(`[data-k="${CSS.escape(key)}"]`);
@@ -118,7 +121,7 @@
       h('span', { class: 'who' }, showStudent ? studentLink(l.studentId) : null, l.note ? h('small', { text: l.note }) : null),
       pill(l.status),
       h('span', { class: 'acts' },
-        l.status === 'programada' ? btn('Hecha', () => C.setStatus(l, 'hecha'), 'mini-btn ok', 'done-' + l.id) : null,
+        l.status === 'programada' ? btn('Hecha', act(() => C.setStatus(l, 'hecha')), 'mini-btn ok', 'done-' + l.id) : null,
         btn('Editar', () => C.editLesson(l), 'mini-btn', 'edl-' + l.id)));
   }
   function reminderItem(r) {
@@ -126,7 +129,7 @@
     // El texto de «sin marcar» se compone aquí para mostrar la fecha en formato español.
     const text = lesson ? `${nameOf(lesson.studentId)}: la clase del ${fmt.date(lesson.date)} a las ${lesson.time} sigue sin marcar.` : r.text;
     const acts = r.type === 'sin-marcar' && lesson
-      ? [btn('Hecha', () => C.setStatus(lesson, 'hecha'), 'mini-btn ok', 'rh-' + lesson.id), btn('Cancelada', () => C.setStatus(lesson, 'cancelada'), 'mini-btn', 'rc-' + lesson.id)]
+      ? [btn('Hecha', act(() => C.setStatus(lesson, 'hecha')), 'mini-btn ok', 'rh-' + lesson.id), btn('Cancelada', act(() => C.setStatus(lesson, 'cancelada')), 'mini-btn', 'rc-' + lesson.id)]
       : r.type === 'saldo-bajo' ? [btn('Registrar cobro', () => C.editPayment(null, { studentId: r.studentId }), 'mini-btn', 'rp-' + r.studentId)]
       : r.type === 'estancado' ? [btn('Ver plan', () => go('alumnos', { sel: r.studentId, q: '', tab: 'plan' }), 'mini-btn', 'rpl-' + r.studentId)]
         : [btn('Programar clase', () => C.editLesson(null, { studentId: r.studentId }), 'mini-btn', 'rl-' + r.studentId)];
@@ -246,7 +249,7 @@
           list.length ? list.map((l) => h('div', { class: 'wcard s-' + l.status },
             h('button', { type: 'button', class: 'wcard-main', 'data-k': 'chip-' + l.id, 'aria-label': `${l.time}, ${nameOf(l.studentId)}, ${STATUS[l.status]}. Editar clase`, onclick: () => C.editLesson(l) },
               h('b', { text: l.time }), h('span', { class: 'nm', text: nameOf(l.studentId) }), h('small', { text: `${fmt.minutes(l.minutes)} · ${STATUS[l.status]}` })),
-            l.status === 'programada' ? btn('Hecha', () => C.setStatus(l, 'hecha'), 'mini-btn ok', 'done-' + l.id) : null))
+            l.status === 'programada' ? btn('Hecha', act(() => C.setStatus(l, 'hecha')), 'mini-btn ok', 'done-' + l.id) : null))
             : h('p', { class: 'free', text: 'Libre' }));
       })));
     }
@@ -268,7 +271,7 @@
         const b = S.balances[s.id];
         return h('li', {}, h('button', {
           type: 'button', class: 'srow' + (s.id === u.sel ? ' sel' : ''), 'aria-current': s.id === u.sel ? 'true' : null, 'data-k': 'srow-' + s.id,
-          onclick: () => { u.sel = s.id; render(); },
+          onclick: () => { u.sel = s.id; render(); viewIn($('view')); },
         }, h('span', { class: 'nm', text: s.name }), h('small', { text: [s.level, s.active ? '' : 'inactivo'].filter(Boolean).join(' · ') || 'Sin nivel' }),
         h('span', { class: 'bal' + (isLow(s.id) ? ' low' : ''), text: String(b.balance), title: 'Saldo de clases', 'aria-label': `saldo ${b.balance}` })));
       }));
@@ -303,8 +306,9 @@
     const nDate = h('input', { type: 'date', value: S.today, 'aria-label': 'Fecha de la nota' });
     const nText = h('textarea', { rows: 2, placeholder: 'Qué ha mejorado, qué hay que trabajar…', 'aria-label': 'Texto de la nota', 'data-k': 'note-text' });
     const nMsg = h('p', { class: 'field-msg', role: 'alert' });
-    const addNote = async (e) => {
-      e.preventDefault();
+    const nAdd = h('button', { type: 'submit', class: 'mini-btn', text: 'Añadir nota' });
+    const addNote = (e) => { e.preventDefault(); return busy(nAdd, saveNote); };
+    const saveNote = async () => {
       const text = nText.value.trim();
       nMsg.textContent = !L.isDate(nDate.value) ? 'Elige una fecha válida.' : !text ? 'Escribe la nota.' : text.length > 5000 ? 'Máximo 5000 caracteres.' : '';
       if (nMsg.textContent) { (L.isDate(nDate.value) ? nText : nDate).focus(); return; }
@@ -323,16 +327,16 @@
           btn('Nueva clase', () => C.editLesson(null, { studentId: s.id }), 'mini-btn', 'f-lesson'),
           btn('Nuevo cobro', () => C.editPayment(null, { studentId: s.id }), 'mini-btn', 'f-pay'),
           btn('Editar', () => C.editStudent(s), 'mini-btn ghost', 'f-edit'),
-          btn('Borrar', () => C.deleteStudent(s), 'mini-btn ghost danger-text', 'f-del'))),
+          btn('Borrar', act(() => C.deleteStudent(s)), 'mini-btn ghost danger-text', 'f-del'))),
       isLow(s.id) ? h('p', { class: 'warnline', text: `Saldo bajo: ${b.balance < 0 ? `ha dado ${fmt.count(-b.balance, 'clase', 'clases')} más de las pagadas` : b.balance === 0 ? 'no le quedan clases pagadas' : `le ${b.balance === 1 ? 'queda 1 clase pagada' : `quedan ${b.balance} clases pagadas`}`}. Conviene renovar el bono.` }) : null,
       C.fichaTabs(s),
       h('div', { class: 'tabpanel', role: 'tabpanel', id: 'fichaPanel', 'aria-labelledby': 'tab-' + ui.alumnos.tab }, ui.alumnos.tab === 'plan' ? C.planTab(s) : [
       h('div', { class: 'cols' },
         panel('Datos', null, facts, h('h3', { text: 'Objetivos' }), h('p', { class: 'pre', text: s.goals || 'Sin objetivos anotados.' })),
         panel(`Notas de progreso (${notes.length})`, null,
-          h('form', { class: 'note-form', onsubmit: addNote }, h('div', { class: 'row tight' }, nDate, h('button', { type: 'submit', class: 'mini-btn', text: 'Añadir nota' })), nText, nMsg),
+          h('form', { class: 'note-form', onsubmit: addNote }, h('div', { class: 'row tight' }, nDate, nAdd), nText, nMsg),
           notes.length ? h('ul', { class: 'notes' }, notes.map((n) => h('li', {},
-            h('div', { class: 'note-head' }, h('b', { text: fmt.date(n.date) }), btn('Borrar', () => delNote(n), 'mini-btn ghost danger-text', 'dn-' + n.id)),
+            h('div', { class: 'note-head' }, h('b', { text: fmt.date(n.date) }), btn('Borrar', act(() => delNote(n)), 'mini-btn ghost danger-text', 'dn-' + n.id)),
             h('p', { class: 'pre', text: n.text }))))
             : empty('Sin notas todavía.'))),
       panel(`Clases (${lessons.length})`, btn('Nueva clase', () => C.editLesson(null, { studentId: s.id }), 'mini-btn ghost', 'f-lesson2'),
@@ -343,7 +347,7 @@
           pays.length ? paymentTable(pays, false) : empty('Sin cobros registrados.')),
         panel(`Tareas (${tasks.length})`, S.data.tasks.length ? btn('Asignar', () => pickTaskFor(s), 'mini-btn ghost', 'f-task') : null,
           tasks.length ? h('ul', { class: 'tasklist' }, tasks.map(({ t, a }) => h('li', { class: a.done ? 'done' : '' },
-            h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: a.done, 'data-k': `tk-${t.id}-${s.id}`, onchange: (e) => C.setAssigned(t, s.id, { done: e.target.checked }) }),
+            h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: a.done, 'data-k': `tk-${t.id}-${s.id}`, onchange: act((e) => C.setAssigned(t, s.id, { done: e.target.checked })) }),
               h('span', {}, h('b', { text: t.title }), h('small', { text: `${KIND[t.kind]} · asignada el ${fmt.date(a.date)}` }))))))
             : empty(S.data.tasks.length ? 'Sin tareas asignadas.' : 'Crea tareas en la sección Tareas para asignarlas.')))]));
   }
@@ -368,7 +372,7 @@
       h('tbody', {}, pays.map((p) => h('tr', {},
         h('td', { text: fmt.date(p.date) }), showStudent ? h('td', {}, studentLink(p.studentId)) : null,
         h('td', { class: 'num', text: money(p.amount) }), h('td', { class: 'num', text: String(p.lessons) }), h('td', { class: 'note', text: p.note || '' }),
-        h('td', { class: 'acts' }, btn('Recibo', () => receipt(p), 'mini-btn ghost', 'rc-' + p.id), btn('Editar', () => C.editPayment(p), 'mini-btn', 'ep-' + p.id), btn('Borrar', () => C.deletePayment(p), 'mini-btn ghost danger-text', 'dp-' + p.id))))));
+        h('td', { class: 'acts' }, btn('Recibo', act(() => receipt(p)), 'mini-btn ghost', 'rc-' + p.id), btn('Editar', () => C.editPayment(p), 'mini-btn', 'ep-' + p.id), btn('Borrar', act(() => C.deletePayment(p)), 'mini-btn ghost danger-text', 'dp-' + p.id))))));
   }
 
   // Recibo informativo en PDF (no es una factura). Sale por la hoja «Compartir».
@@ -384,7 +388,8 @@
 
   // Lo que usan los demás archivos (referencias que no se reasignan).
   Object.assign(C, {
-    L, h, add, fmt, norm, notify, ask, choose, form, api, ui, STATUS, KIND, TSTATUS, TNEXT, REM_GROUP, VIEWS,
+    L, h, add, fmt, norm, notify, ask, choose, form, busy, viewIn, act, api,
+ ui, STATUS, KIND, TSTATUS, TNEXT, REM_GROUP, VIEWS,
     ix, nameOf, money, isLow, desc, call, save, remove, go, goBackups, back, render, btn, panel, empty, studentLink, studentOptions, selectEl, reminderItem, paymentTable,
   });
 

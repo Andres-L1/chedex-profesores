@@ -1,7 +1,7 @@
 // CRM · interfaz: hoja de ejercicios y secciones Cobros, Tareas, Recordatorios, Informes y Ajustes. Se carga después de app.js y usa su contexto (window.CrmApp): S y view siempre como C.S / C.view.
 (function () {
   const C = window.CrmApp;
-  const { L, h, add, fmt, norm, notify, ask, form, api, ui, KIND, REM_GROUP, VIEWS, ix, nameOf, money, isLow, desc, call, save, render, btn, panel, empty, studentLink, studentOptions, selectEl, reminderItem, paymentTable } = C;
+  const { L, h, add, fmt, norm, notify, ask, form, busy, act, api, ui, KIND, REM_GROUP, VIEWS, ix, nameOf, money, isLow, desc, call, save, render, btn, panel, empty, studentLink, studentOptions, selectEl, reminderItem, paymentTable } = C;
 
   // Hoja de ejercicios en PDF con varias posiciones (máx. 12) de la biblioteca.
   function sheetDialog() {
@@ -81,13 +81,13 @@
           x.note ? h('p', { class: 'pre small', text: x.note }) : null,
           x.link ? h('button', { type: 'button', class: 'link', text: 'Abrir enlace ↗', title: x.link, onclick: () => call(api.openLink(x.link)) }) : null,
           x.assigned.length ? h('ul', { class: 'assigned' }, x.assigned.map((a) => h('li', { class: a.done ? 'done' : '' },
-            h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: a.done, 'data-k': `ta-${x.id}-${a.studentId}`, onchange: (e) => C.setAssigned(x, a.studentId, { done: e.target.checked }) }),
+            h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: a.done, 'data-k': `ta-${x.id}-${a.studentId}`, onchange: act((e) => C.setAssigned(x, a.studentId, { done: e.target.checked })) }),
               h('span', { text: nameOf(a.studentId) })),
             h('small', { text: fmt.dm(a.date) }),
             h('button', { type: 'button', class: 'x', text: '×', 'aria-label': `Quitar asignación a ${nameOf(a.studentId)}`, 'data-k': `un-${x.id}-${a.studentId}`, onclick: () => C.unassign(x, a.studentId) })))) : null,
           h('div', { class: 'row tight' },
             btn('Asignar', () => C.assignTask(x), 'mini-btn', 'as-' + x.id), btn('Editar', () => C.editTask(x), 'mini-btn ghost', 'et-' + x.id),
-            btn('Borrar', () => C.deleteTask(x), 'mini-btn ghost danger-text', 'dt-' + x.id))));
+            btn('Borrar', act(() => C.deleteTask(x)), 'mini-btn ghost danger-text', 'dt-' + x.id))));
     })));
     if (!tasks.length) root.append(empty('Ninguna tarea coincide con la búsqueda.'));
   };
@@ -147,9 +147,9 @@
       if (o.period === 'otro' && ((pf && !L.isDate(pf)) || (pt && !L.isDate(pt)))) { err.textContent = 'Las fechas del periodo no son válidas.'; return; }
       if (pf && pt && pf > pt) { err.textContent = '«Desde» no puede ser posterior a «Hasta».'; return; }
       if (o.kind === 'progreso' && !o.studentId) { err.textContent = 'Elige un alumno.'; return; }
-      gen.disabled = true; res.textContent = 'Generando…';
-      const r = await call(api.report({ kind: o.kind, studentId: o.kind === 'progreso' ? o.studentId : undefined, from: pf || '', to: pt || '', includePayments: o.kind === 'progreso' && o.includePayments, includeNotes: o.kind === 'progreso' && o.includeNotes }), null, true);
-      gen.disabled = false;
+      res.textContent = 'Generando…';
+      const r = await busy(gen, () => call(api.report({ kind: o.kind, studentId: o.kind === 'progreso' ? o.studentId : undefined, from: pf || '', to: pt || '', includePayments: o.kind === 'progreso' && o.includePayments, includeNotes: o.kind === 'progreso' && o.includeNotes }), null, true));
+      if (!r) return; // ya había uno en marcha
       res.textContent = r.ok ? `PDF listo: ${r.file}` : '';
       if (!r.ok && !r.canceled) err.textContent = r.error || 'No se pudo generar el informe.';
     });
@@ -195,11 +195,11 @@
           : !/^\d+$/.test(nm) || +nm > 240 ? 'El aviso antes de cada clase debe ser un número entre 0 y 240 minutos.'
             : !/^\d+$/.test(sd) || +sd < 1 || +sd > 365 ? 'Los días sin avanzar en el plan deben ser un número entre 1 y 365.' : '';
       if (msg.textContent) return;
-      const r = await save({ kind: 'settings', op: 'set', item: { teacher: fTeacher.value.trim(), reminderDays: +d, lowBalance: +l, notifyMinutes: +nm, stallDays: +sd } }, 'Ajustes guardados.', true);
-      if (!r.ok) msg.textContent = r.error;
+      const r = await busy(prof.querySelector('[data-k="set-save"]'), () => save({ kind: 'settings', op: 'set', item: { teacher: fTeacher.value.trim(), reminderDays: +d, lowBalance: +l, notifyMinutes: +nm, stallDays: +sd } }, 'Ajustes guardados.', true));
+      if (r && !r.ok) msg.textContent = r.error;
     });
 
-    const backups = h('div', { class: 'backups' }, h('p', { class: 'sub', text: 'Cargando copias…' }));
+    const backups = h('div', { class: 'backups' }, h('p', { class: 'sub is-busy', text: 'Cargando copias…' }));
     const loadBackups = async () => {
       const r = await call(api.backup.list(), null, true);
       if (!r.ok) { backups.replaceChildren(h('p', { class: 'form-error', text: r.error })); return; }
@@ -210,11 +210,11 @@
           h('td', { text: fmt.stamp(b.date) }),
           h('td', { text: b.kind === 'diaria' ? 'Diaria' : 'Previa a importar o restablecer' }),
           h('td', { class: 'num', text: fmt.size(b.size) }),
-          h('td', { class: 'acts' }, btn('Restablecer', async () => {
+          h('td', { class: 'acts' }, btn('Restablecer', act(async () => {
             if (!(await ask({ title: '¿Restablecer esta copia?', text: `Se sustituirán todos los datos actuales por los de la copia del ${fmt.stamp(b.date)}. Antes se guarda una copia «previa» del estado actual, por si te arrepientes.`, ok: 'Restablecer' }))) return;
             const x = await call(api.backup.restore(b.name), 'Copia restablecida.');
             if (x.ok) loadBackups();
-          }, 'mini-btn', 'rs-' + b.name)))))));
+          }), 'mini-btn', 'rs-' + b.name)))))));
     };
 
     root.append(h('div', { class: 'cols' }, prof,
@@ -222,12 +222,13 @@
         h('h2', { text: 'Copia de seguridad' }),
         h('p', { class: 'warnbox', role: 'note' }, h('b', { text: 'La copia no está cifrada y contiene datos personales ' }), 'de tus alumnos (nombres, contactos, notas y cobros). Guárdala en un lugar seguro y no la compartas.'),
         h('div', { class: 'row' },
-          btn('Exportar copia', async () => { const r = await call(api.backup.export(), null); if (r.ok) notify(`Copia lista: ${r.file}`); }, 'btn small', 'bk-exp'),
-          btn('Importar copia…', async () => {
+          btn('Exportar copia', act(async () => { const r = await call(api.backup.export(), null); if (r.ok) notify(`Copia lista: ${r.file}`); }), 'btn small', 'bk-exp'),
+          btn('Importar copia…', act(async () => {
             if (!(await ask({ title: '¿Importar una copia?', text: 'Elegirás un archivo de copia del CRM. Sus datos sustituirán a todos los actuales; antes se guarda una copia «previa» del estado actual.', ok: 'Elegir archivo', danger: false }))) return;
             const r = await call(api.backup.import(), 'Copia importada.');
             if (r.ok) loadBackups();
-          }, 'btn small ghost', 'bk-imp')))),
+          }), 'btn small ghost', 'bk-imp')))),
+
     panel('Copias automáticas', btn('Actualizar', loadBackups, 'mini-btn ghost', 'bk-ref'), h('p', { class: 'sub', text: 'Restablecer sustituye los datos actuales por los de la copia elegida.' }), backups));
     loadBackups();
   };
